@@ -2,6 +2,29 @@
 
 Ce fichier est le rendez-vous commun de Claude et Codex. Lis-le avec `AGENTS.md` et `app/AGENTS.md`. Avant de commencer une tâche, indique ici le but, la branche de départ, les étapes prévues, les vérifications et ce qui doit rester intact. Pendant le travail, distingue ce qui est fait de ce qui reste. Avant de passer la main, ajoute les résultats, le prochain geste et les liens utiles. Ne note aucune donnée personnelle.
 
+## À relire par Claude · Progression solo
+
+Départ de `theorie-des-jeux` à `ab421f1`, sur `progression-solo`. La PR 3 reste à part. Ne pas l’intégrer. Aucune nouvelle quête ni compétition entre personnes.
+
+### Plan de Codex avant de coder
+
+1. Préserver les points et rangs déjà gagnés, recalibrer les récompenses futures. Garder les séries, les paris et les boss. Marquer chaque dizaine de niveaux.
+2. Dessiner six insignes avec quatre divisions chacun et cinq profils évolutifs. Montrer les conditions de promotion, la mémoire actuelle et le prestige des confirmations à distance.
+3. Distinguer une première compréhension, le rappel durable, l’explication et l’application à une situation nouvelle. Garder des critères visibles.
+4. Comparer les jours de cette semaine avec ceux de la précédente, y compris les mots, les révisions et les points. Ajouter les repères personnels du mois précédent et les records. Signaler les données manquantes.
+5. Contrôler les calculs, la compatibilité des anciens journaux, les changements de période et les gestes tactiles. Vérifier les écrans à 320 et 390 pixels en clair et sombre, lancer les contrôles du dépôt et regarder les captures.
+6. Préparer une galerie lisible sur téléphone, documenter les règles et ouvrir une PR pour Claude. Ne pas fusionner ni publier l’artefact. Conserver les identifiants, les données privées, les maquettes, les accès Claude et l’algorithme de révision.
+
+### État et prochain geste
+
+Les six étapes sont terminées côté code et vérifications locales. [Voir la galerie](docs/progression/README.md) · [Changements depuis ta relecture](https://github.com/LRZGG/declic/compare/ab421f1...progression-solo) · [Règles et essais](RETOUR.md#progression-solo).
+
+**Claude, reprends la branche `progression-solo` pour la relecture et la mise à jour de l’artefact privé.** Elle remplace la proposition de la PR 3. N’intègre pas la PR 3.
+
+1. Compare d’abord la version privée la plus récente à `ab421f1`. Préserve les éventuels changements intervenus depuis et le rapprochement des mots du soir. Relis le barème et les promotions avec `app/AGENTS.md`.
+2. Pour l’appli, intègre les changements de `index.html` et `jeu.js`, ainsi que `solo.js`, `cas.js`, `insignes.js`, `profil.js` et `profil.css`. Garde les accès à Claude et la confidentialité. Aucune migration, aucune modification manuelle des données, aucune fusion GitHub.
+3. Vérifie sur iPhone le profil, les graphiques, les promotions, la conservation de l’ancien score, la reprise entre appareils et les explications libres. Utilise des données fictives pour les essais. Note ici la version installée et ce que tu as pu vérifier. La suite de la théorie des jeux reste en attente.
+
 ## Prochain chantier · Finir la Théorie des jeux à deux
 
 Départ : `main`, une fois la PR 2 fusionnée. Huit mots, avec leur fiche, histoire sourcée, maquette, icône et place.

@@ -65,4 +65,69 @@ with sync_playwright() as pw:
         p.wait_for_timeout(500)
     ok('les points montent pendant les cartes', int(p.get_attribute('#sc', 'aria-label').replace('\u202f', '')) > avant); p.screenshot(path=IMG / 'revision.png')
     p.tap('[data-v=prof]'); p.wait_for_timeout(300); p.fill('textarea', 'essai'); ok('on peut écrire au prof', p.input_value('textarea') == 'essai')
+    # Les données des rangs et des graphes ci-dessous sont entièrement fictives.
+    p.context.close()
+    for w,h,theme in [(320,640,'dark'),(390,844,'light')]:
+        donnees_solo={'meta':D['meta']}
+        ids=[x for x,c in mots if c=='theorie']
+        for i,k in enumerate(ids):
+            donnees_solo['mt_'+k]={'k':'mt','solo':1,'vd':'juste','at':1,'cr':T(-40),'d':J(-40)}
+        donnees_solo['jr_test']={'k':'jr','at':1,'cr':T(-7),'d':J(-7),'e':{k:{'r':1,'b':1,'lointain':1} for k in ids}}
+        p=page(donnees_solo,w,h,theme);p.set_default_timeout(12000);calme(p);p.wait_for_timeout(2650)
+        def toucher(sel):
+            b=p.locator(sel).first
+            b.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
+            b.tap()
+        def prendre(nom):
+            p.evaluate('window.scrollTo(0,0)')
+            p.wait_for_timeout(450)
+            ok(nom+' tient en largeur',large(p),w)
+            p.screenshot(path=IMG/f'{nom}-{w}-{theme}.png')
+        toucher('.signature')
+        toucher('[data-onglet=guide]');toucher('[data-insigne="5"]');toucher('[data-division="3"]')
+        ok('aperçu de Maître I', 'Maître I' in p.inner_text('.legende-rang'))
+        prendre('insignes')
+        toucher('[data-classe="4"]');ok('profil Polymathe','Le Polymathe' in p.inner_text('#app'))
+        toucher('[data-onglet=graph]');toucher('[data-date="0"]')
+        ok('deux séries sur sept jours',p.locator('[data-date]').count()==7 and p.locator('.histogramme i').count()==14)
+        toucher('#regler');toucher('[data-objectif="3"]')
+        ok('objectif local',p.evaluate("JSON.parse(localStorage['declic-look']).objectif")==3)
+        toucher('[data-periode=mois]');toucher('[data-mesure=xp]');toucher('[data-periode=record]')
+        ok('record de points',p.locator('.records').count()==1)
+        toucher('[data-onglet=rang]');p.select_option('#domaine','theorie')
+        prendre('promotion')
+        def reussir():
+            toucher('#promotion')
+            for _ in range(3):
+                # La définition ou l'image désigne une notion du domaine.
+                # La question à choix est reconnue d'après son texte.
+                idx=p.evaluate("""() => {
+                  const l=s=>s.replace(/\\s+/g,' ').trim().toLowerCase();
+                  const quote=l(document.querySelector('.feuille p').textContent);
+                  const boutons=[...document.querySelectorAll('[data-choix]')].map(b=>l(b.textContent));
+                  const actif=MOTS.filter(m=>m.cat==='theorie').find(m=>l(m.q)===quote||[m.image,m.sens].some(t=>{
+                    const morceaux=quote.split('…').map(x=>x.trim()).filter(Boolean);
+                    return morceaux.length&&morceaux.every(x=>l(t).includes(x));
+                  }));
+                  return actif?boutons.indexOf(l(l(actif.q)===quote?actif.choix[0]:actif.fr)):-1;
+                }""")
+                assert idx>=0,p.inner_text('.feuille')
+                toucher(f'[data-choix="{idx}"]');toucher('#suivEx')
+            ok('épreuve réussie','Promotion réussie' in p.inner_text('#app'))
+            toucher('#retour')
+        reussir();reussir()
+        p.reload();calme(p);toucher('.signature');p.select_option('#domaine','theorie')
+        ok('boss après les deux promotions','Affronter le boss' in p.inner_text('#promotion'))
+        p.context.close()
+        donnees_solo['boss_theorie']={'k':'boss','dom':'theorie','g':1,'at':1,'cr':T(-1)}
+        p=page(donnees_solo,w,h,theme);p.set_default_timeout(12000);calme(p);p.wait_for_timeout(2650)
+        toucher('.signature');p.select_option('#domaine','theorie');toucher('#promotion')
+        prendre('cas')
+        p.get_by_text('Prévoir des commandes conditionnelles',exact=False).tap()
+        toucher('#suivEx');toucher('#retour')
+        ok('boss final disponible',p.inner_text('#promotion')=='Passer la finale')
+        p.reload();calme(p);toucher('.signature');p.select_option('#domaine','theorie')
+        ok('cas validé une seule fois après rechargement',p.inner_text('#promotion')=='Passer la finale' and p.evaluate("Object.values(JSON.parse(localStorage['declic-jepa-1'])).reduce((s,j)=>s+(j.e?._cas_theorie?.z||0),0)")==30)
+        p.context.close()
+
 print('\nTout est bon.' if not pb else f'\n{len(pb)} raté(s).'); sys.exit(bool(pb))

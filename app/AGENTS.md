@@ -46,9 +46,14 @@ Une idée tirée d'un livre porte aussi `liv` (titre, auteur, année) et `sol` :
 
 ## Le jeu
 
-- `jeu.js` : toutes les règles (points, niveau, rangs, série et jokers, fantôme, paris, combo, boss, badges) et les six directions du dessin (`FAM`, `RANGES`). Tout se calcule à partir du journal, des cartes et des notions apprises. On ne gagne des points qu'en apprenant vraiment
+- `jeu.js` calcule le niveau, les points, la série, les jokers, les paris, le combo, les badges et les six directions du dessin. `solo.js` calcule les preuves, les promotions, les profils et les périodes comparées. Vérifier les règles avec `node outils/solo.js`
+- `profil.js` et `profil.css` affichent Maîtrise, Progrès et Insignes. `insignes.js` dessine les blasons et les cinq emblèmes. Dans `cas.js`, chaque domaine a un cas pratique inédit, la bonne réponse en premier, deux autres réponses et une explication. Compléter le cas et le groupe de profil à chaque nouveau domaine
 - Ce qu'il aime : voir les chiffres monter. Le score roule (`roule`), les petits nombres comptent (`data-cu`), un niveau ou un rang gagné se fête (`fete`). Ne jamais afficher un nombre inventé
-- Une seule échelle de rangs, choisie par lui : Novice, Débutant avancé, Compétent, Performant, Expert, Maître. Les quatre premiers viennent du nombre de notions, Expert et Maître d'un boss battu, et ils ne se perdent pas
+- Une seule échelle de rangs pour le profil global et les domaines. Novice, Débutant avancé, Compétent, Performant, Expert, Maître. Chaque titre a quatre divisions de IV à I. Les rangs acquis restent. La forme mesure les cartes réussies et encore à jour parmi les cartes déjà révisées
+- Garder le barème historique. Les nouvelles notions apprises portent `solo:1` dans `mt` et `pt`. Les anciennes servent de plancher pour les titres. `soloG` et `soloM` distinguent les premières victoires obtenues avec les nouvelles règles. Les anciens boss restent acquis
+- Dans le journal, `b5` compte les réponses au nouveau tarif, `m2` marque une manipulation au nouveau tarif, `sr` une erreur répétée sans point, `val` la meilleure explication du jour en points et `lointain` les rappels réussis après au moins 21 jours. `report` répartit les pertes sur les prochains paris gagnés. `_c` garde la série de bonnes réponses du jour dans `suite` avec `instant`. Ne pas confondre avec la série de jours
+- `_grade_…` garde le meilleur rang acquis, `_oral_…` la promotion réussie et `_cas_…` le cas validé. `_bossQ_…` limite le gain par position de question et type de boss. Les champs sont facultatifs. Ne pas recalculer les anciens gains avec les nouveaux tarifs
+- Le graphique somme les journées locales communes, distingue zéro et historique absent et sépare mots et leçons. L’objectif de mots se règle dans Progrès. Il est local dans `declic-look.objectif`, sans prime
 - Les boss (`boss()`, `epreuve()`) : `boss_<domaine>` dans la base, g = Expert, m = nombre de boss finaux gagnés, p = jour de la dernière défaite. C'est l'appli qui juge
 - Les quêtes : trois par jour, gardées dans `qj`. Les primes sont notées dans le journal sous `_q0`, `_q1`, `_q2`, `_qt`. Une entrée du journal qui commence par `_` n'est pas une notion
 - Dans l'appli, on dit « Explorer », jamais « cristal » : il trouve le mot nul

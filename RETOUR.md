@@ -126,3 +126,51 @@ Les exemples sur les agents IA sont des scénarios pédagogiques. Le texte acces
 - Les essais complémentaires ont couvert les sept répartitions de voitures, les choix cachés des deux joueurs avec les quatre réglages de l’horloge, les décisions des chasseurs, tous les partages entiers de dix jetons et les 256 suites de huit gestes du donnant-donnant.
 - L’arbre, les Cartes et le Labo ont été ouverts dans le nouveau domaine à 320 et 390 pixels en clair et en sombre. Les trois raccourcis ont été suivis à chaque fois. Les cinq quiz, les maquettes et les liens de source ont aussi été contrôlés dans leurs fiches. Le vrai Safari sur iPhone et la base privée restent à vérifier.
 - `node outils/verif.js` et `python3 outils/navigateur.py` terminent par « Tout est bon » avec 222 mots, 222 maquettes et 30 leçons. Les quatre planches de `python3 outils/planche.py nash point-focal chasse-cerf ultimatum donnant-donnant` ont été examinées, agrandissements compris. Les sapins ont été écartés des lièvres et chaque pile de jetons porte son total.
+
+## Progression solo
+
+La branche `progression-solo` part de `theorie-des-jeux` à `ab421f1`. Elle ne reprend pas la PR 3. La [galerie](docs/progression/README.md) montre les 24 divisions, les cinq profils, la maîtrise et les graphiques avec des données fictives.
+
+### Ce que voit le joueur
+
+- La séance conserve les cubes et Explorer. Toucher le blason ouvre le profil. Le rang global et le rang de chaque domaine ont les mêmes six titres et les mêmes quatre divisions, de IV à I. Une division peut être franchie d’un coup si plusieurs conditions sont remplies ensemble.
+- Les points font monter le niveau sans plafond. Chaque dizaine franchie fête un palier. Le cadre du niveau passe au cuivre à 10, à l’argent à 30, à l’or à 60 et au platine à 100.
+- La forme compte les cartes déjà révisées dont la dernière note est au moins 3 et l’échéance à venir. Une dégradation ne retire jamais un titre. Cette proportion ne prédit pas une probabilité de réponse juste.
+- Le Stratège, l’Architecte, le Chercheur et le Créateur suivent les domaines les plus approfondis. Le Polymathe prime quand les six familles comptent chacune un domaine au moins Compétent. Les critères et les scores par groupe sont visibles dans Insignes.
+- Le graphique sur l’accueil compare les semaines du lundi au dimanche. Toucher une date montre les valeurs, l’écart et, dans Progrès, les noms des mots appris. L’objectif local vaut un mot par défaut, au choix 1, 2, 3 ou 5. Le pointillé représente l’objectif actuel et ne reconstitue pas les objectifs passés. Le raccourci permet d’apprendre le mot suivant.
+- Dans Progrès, comparer aussi les mois et la meilleure semaine terminée pour les points, mots appris, leçons apprises, cartes révisées, explications justes et rappels longs. Les totaux ne comparent que les dates communes, jusqu’au jour courant ou au dernier jour du mois le plus court. Les jours futurs et les jours avant le début de l’historique sont absents. Le record de réussite exige cinq révisions dans une semaine terminée. Les jours sans action après le début connu comptent pour zéro.
+
+### Règles choisies pour cette première version
+
+Le barème et les seuils sont des choix de conception à évaluer à l’usage. Aucun calcul des historiques privés n’a été possible.
+
+| Action | Points |
+| --- | ---: |
+| Lecture suivie, première manipulation du jour | 2 chacune |
+| Notion apprise | 10 |
+| Carte ratée, puis même erreur le même jour | 1 puis 0 |
+| Bonne réponse, ou bonne réponse après au moins 21 jours depuis le dernier essai | 5 ou 15 |
+| Explication juste | 20 |
+| Premier cas pratique réussi du domaine | 30 |
+| Quête, puis bonus pour les trois | 4 chacune puis 8 |
+| Bonne réponse de boss, victoire, finale | 5, 100, 300 |
+
+Le combo du jour continue entre les séances. À 3, 6 et 10 réussites, les cinq points de base sont multipliés par 1,2 puis 1,4 et 1,5. Les demi-points sont versés par paires. Les paris gardent leurs mises. Une perte absorbe la prime de tentative et se déduit ensuite des paris gagnants, sans reprendre les points déjà acquis. Le gain de question de boss est limité à une fois par position, par domaine et par type de boss dans la journée. Les anciennes écritures restent à leur tarif d’origine.
+
+| Titre global | Conditions pour les nouveaux acquis |
+| --- | --- |
+| Novice | Dès le début |
+| Débutant avancé | 10 notions |
+| Compétent | 40 notions, 10 rappelées et 2 bonnes réponses sur 3 |
+| Performant | 100 notions, 10 expliquées, 5 retrouvées après 21 jours et 3 bonnes réponses sur 3 |
+| Expert | Performant et 5 domaines Expert |
+| Maître | Expert et 5 domaines Maître |
+
+Par domaine, les seuils de notions restent ceux de `marches`. Compétent demande deux notions rappelées et une épreuve. Performant demande deux explications justes, un rappel long et une épreuve. Expert exige le boss. Pour Maître, apprendre tout le domaine, résoudre son cas pratique inédit, puis réussir la finale sans faute. Chaque nouvelle finale réussie à au moins 30 jours d’intervalle ajoute une étoile. Les trois premières mènent à Maître I, sans limite d’étoiles ensuite.
+
+### Contrôles et limites
+
+- `node outils/solo.js` vérifie les anciens gains, les promotions, les étoiles, les profils, les insignes et les périodes, dont une année bissextile et un changement d’année. `node outils/verif.js --liste` garde la liste existante. `node outils/verif.js` et `python3 outils/navigateur.py` terminent par « Tout est bon » avec 222 mots, 222 maquettes et 30 leçons.
+- Captures relues à 320 et 390 pixels en clair et sombre. Essais de deux promotions successives et de la reprise du cas après rechargement. Un essai complémentaire sur données fictives a donné 92 points en une séance de 12 comme en quatre séances de 3, dont un rappel long et une prime de quête. Le test incluait un rechargement.
+- Les dates de rappel long ne sont suivies précisément qu’à partir de cette version. Les anciennes cartes sans journal complet gardent le calcul historique de points de Déclic. Les réponses aux cartes retournées restent autoévaluées. Les promotions et les cas sont corrigés par l’application. Les explications libres dépendent du prof Claude comme avant.
+- Safari sur un vrai iPhone, la version privée et les conflits de saisie simultanée sur deux appareils restent à vérifier. Les objectifs quotidiens sont propres à chaque appareil. Aucune nouvelle dépendance, aucun nouvel accès externe. Les identifiants, les deux styles de maquettes et `note4` sont conservés.
