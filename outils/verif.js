@@ -23,20 +23,25 @@ for (const m of M) {
   if (/[\u2013\u2014]/.test(JSON.stringify(m))) dit(m.id, 'tiret long');
 }
 /* 3. les maquettes, dans tous les sens */
-let nb = 0;
+const BAL = new Set(['g', 'path', 'circle', 'ellipse', 'rect', 'line', 'polyline', 'polygon', 'text']); let nb = 0;
 for (const f of fs.readdirSync(path.join(APP, 'mots')).filter(f => f.endsWith('.js'))) { nb++; try { essaie(lis('mots/' + f)); } catch (e) { dit('mots/' + f, e.message); } }
 function essaie(code) {
-  const ok = a => a.flat(9).forEach(x => { if (typeof x === 'number' && !Number.isFinite(x)) throw Error('nombre invalide'); }), g = (...a) => (ok(a.slice(1)), '<g/>');
-  const lib = { k: { iso: ([x, y, z]) => (ok([x, y, z]), [x - y, (x + y) / 2 - z]) }, couleur: (c, s) => { if (!['bleu', 'rouge', 'jaune', ''].includes(c)) throw Error('couleur inconnue : ' + c); return s; }, range: (P, l) => l.filter(Boolean).map(q => (ok([q.x, q.y]), q.svg)).join(''), nombre: (v, n) => Number(v).toFixed(n == null ? 1 : n).replace('.', ',') };
-  for (const k of ['socle', 'boite', 'cylindre', 'bille', 'tige', 'trait', 'rayon', 'courbe', 'plaque', 'texte', 'reglette']) lib[k] = g;
-  const m = Function(...Object.keys(lib), 'let machine;{' + code + '\n}return machine')(...Object.values(lib));
+  /* le vrai kit et le vrai atelier, comme dans usine.js : toute la boîte à outils k est utilisable */
+  const F = essaie.F ||= (() => { const kit = lis('iso-kit.js'), noms = [...kit.matchAll(/^export (?:const|function) (\w+)/gm)].map(m => m[1]); return `'use strict';const k=(()=>{${kit.replace(/^export /gm, '')}\nreturn{${noms.join(',')}}})();\n${lis('atelier.js')}\nconst peint=couleur;{const couleur=(c,s)=>{if(!['bleu','rouge','jaune',''].includes(c))throw Error('couleur inconnue : '+c);return peint(c,s)};let machine;{`; })();
+  const { m, fit } = Function(F + code + '\n}return{m:machine,fit:k.fitProjection}}')();
   for (const k of ['titre', 'explication', 'cadrage', 'dessine', 'lecture']) if (!m?.[k]) throw Error('champ manquant : ' + k);
-  const R = m.reglages || [], B = m.boutons || []; if (R.length > 4 || B.length > 3) throw Error('trop de commandes');
-  const vu = (e, r) => { for (const s of [m.dessine(e, r, { scale: 1 }), String(m.lecture(e, r))]) if (/NaN|Infinity|undefined/.test(s)) throw Error('valeur cassée avec ' + JSON.stringify(r)); };
+  const R = m.reglages || [], B = m.boutons || [], q = m.cadrage, P = fit(q.points, 360, q.hauteur || 280, { pad: 8, azimuth: q.azimut || 55, elevation: q.elevation || 30 }); if (R.length > 4 || B.length > 3) throw Error('trop de commandes');
+  const vu = (e, r) => { const s = m.dessine(e, r, P); for (const t of [s, String(m.lecture(e, r))]) if (/NaN|Infinity|undefined/.test(t)) throw Error('valeur cassée avec ' + JSON.stringify(r));
+    if (s.length > 3e5) throw Error('dessin trop lourd : ' + s.length + ' caractères');
+    for (const [, t] of s.matchAll(/<([a-z]+)/gi)) if (!BAL.has(t)) throw Error('balise retirée par usine.js : ' + t);
+    for (const [t] of s.matchAll(/\s(?:style|id|clip-path|mask|filter|fill|stroke|href)="/g)) throw Error('attribut retiré par usine.js :' + t.slice(0, -2)); };
   let L = [{}]; for (const q of R) L = L.flatMap(r => [q.min, q.valeur, q.max].map(v => ({ ...r, [q.id]: v })));
-  for (const r of L.slice(0, 120)) { let e = JSON.parse(JSON.stringify(m.etat || {})); vu(e, r); for (let i = 0; i < (B.length ? 12 : 1); i++) { if (B.length) m.appuie(B[i % B.length].id, e, r); let n = 0; while (m.pas && n < 900 && m.pas(.05, e, r)) n++; if (n >= 900) throw Error('l\'animation ne s\'arrête jamais'); vu(e, r); } }
+  for (const r of L.slice(0, 120)) { let e = JSON.parse(JSON.stringify(m.etat || {})); vu(e, r); for (let i = 0; i < (B.length ? 12 : 1); i++) { if (B.length) m.appuie(B[i % B.length].id, e, r); let n = 0; while (m.pas && n < 900 && m.pas(.05, e, r)) { if (n++ % 20 === 0) vu(e, r); } if (n >= 900) throw Error('l\'animation ne s\'arrête jamais'); vu(e, r); } }
 }
-/* 4. ce qui a changé depuis le départ */
+/* 4. la liste des mots déjà pris, lue par la tâche du mot du soir : node outils/verif.js --liste la refait */
+const pris = 'Mots déjà pris dans Déclic. Fichier refait par : node outils/verif.js --liste\n' + Object.keys(w.CATS || {}).map(c => { const L = M.filter(m => (m.cat || 'penser') === c); return L.length ? `- ${c} (${w.CATS[c]}) : ` + L.map(m => `${m.fr} (${m.id})`).join(', ') + '\n' : ''; }).join('');
+if (process.argv.includes('--liste')) fs.writeFileSync(path.join(APP, 'deja-pris.txt'), pris); else if (!fs.existsSync(path.join(APP, 'deja-pris.txt')) || lis('deja-pris.txt') !== pris) dit('deja-pris.txt', 'pas à jour, lance : node outils/verif.js --liste');
+/* 5. ce qui a changé depuis le départ */
 const dep = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'depart.json'), 'utf8')).fichiers, ici = {}, va = d => { for (const f of fs.readdirSync(path.join(APP, d), { withFileTypes: true })) { const p = path.posix.join(d, f.name); if (f.isDirectory()) va(p); else ici[p] = crypto.createHash('sha256').update(fs.readFileSync(path.join(APP, p))).digest('hex'); } }; va('');
 const chg = Object.keys(ici).filter(f => dep[f] && dep[f] !== ici[f]), plus = Object.keys(ici).filter(f => !dep[f]), moins = Object.keys(dep).filter(f => !ici[f]);
 console.log(`${M.length} mots, ${P.length} leçons, ${nb} maquettes.`); console.log('Depuis le départ :', chg.length, 'modifiés,', plus.length, 'ajoutés,', moins.length, 'supprimés.'); for (const f of [...chg, ...plus.map(f => '+ ' + f), ...moins.map(f => '- ' + f)]) console.log('  ', f);

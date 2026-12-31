@@ -40,6 +40,11 @@ with sync_playwright() as pw:
                 p.tap(f'[data-v={v}]'); p.wait_for_timeout(500); calme(p); ok(f'{v} tient en largeur', large(p), f'{w} {th}'); p.screenshot(path=IMG / f'{v}-{w}-{th}.png')
             p.tap('[data-v=jour]'); p.wait_for_timeout(500); calme(p); p.tap('#hc'); p.wait_for_timeout(1600); calme(p); ok('explorer tient en largeur', large(p), f'{w} {th}'); p.screenshot(path=IMG / f'explorer-{w}-{th}.png'); p.context.close()
 
+    soir = {'k': 'mot', 'fr': 'Point focal', 'en': 'focal point', 'cat': 'strat', 'd': J(-1), 'cr': T(-1), 'at': 1, 'sens': 'Un essai.', 'image': 'Un essai.', 'q': 'Un essai ?', 'choix': ['a', 'b', 'c'], 'pq': '', 'dire': '', 'ou': [], 'prompt': ['', ''], 'pas': ['', ''], 'cartes': [], 'hist': 'Histoire du soir.', 'lien': []}
+    for nom, plus, attendu in (('pas encore appris', {}, 'point-focal'), ('déjà appris', {'mt_mot_essai': {'k': 'mt', 'cr': T(-1), 'd': J(-1), 'vd': 'juste', 'at': 1}}, 'mot_essai')):
+        p = page({**D, 'mot_essai': soir, **plus}); calme(p); p.tap('[data-v=cartes]'); p.wait_for_timeout(400); p.get_by_role('button', name='Mot du jour').first.click(); p.wait_for_timeout(500); calme(p)
+        r = p.evaluate("[...document.querySelectorAll('[data-w]')].filter(b=>b.textContent.includes('Point focal')).map(b=>b.dataset.w)"); ok('mot du soir aussi dans les fichiers, ' + nom, set(r) == {attendu}, str(r))
+        p.context.close()
     p = page(D); calme(p); cdp = p.context.new_cdp_session(p); env = lambda t, pts: cdp.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': [{'x': a, 'y': b, 'id': i} for i, (a, b) in enumerate(pts)]})
     def glisse(x, y, dx, dy):
         env('touchStart', [(x, y)])
@@ -60,4 +65,60 @@ with sync_playwright() as pw:
         p.wait_for_timeout(500)
     ok('les points montent pendant les cartes', int(p.get_attribute('#sc', 'aria-label').replace('\u202f', '')) > avant); p.screenshot(path=IMG / 'revision.png')
     p.tap('[data-v=prof]'); p.wait_for_timeout(300); p.fill('textarea', 'essai'); ok('on peut écrire au prof', p.input_value('textarea') == 'essai')
+
+    # Pont du jour. Une première erreur, une réussite, puis une pause avec rechargement.
+    p = page({'meta':D['meta']},320,640,'dark'); calme(p)
+    p.emulate_media(reduced_motion='reduce')
+    p.set_default_timeout(12000)
+    def points(p):
+        return int(p.get_attribute('#sc','aria-label').replace('\u202f',''))
+    def etat_pont(p):
+        return p.evaluate("""() => Object.values(JSON.parse(localStorage['declic-jepa-1'])).find(j=>j.e?._pont)?.e._pont""")
+    def repondre(p, bon):
+        index=p.evaluate("""bon=>{
+          const date=new Date(), d=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+          const val=Object.values(JSON.parse(localStorage['declic-jepa-1'])).find(j=>j.e?._pont)?.e._pont;
+          return PONT.question(PONT.etat(d,val),MOTS,d).choix.findIndex(c=>c.bon===bon)
+        }""",bon)
+        b=p.locator(f'[data-rep="{index}"]')
+        b.evaluate("e=>e.scrollIntoView({block:'center'})"); b.tap()
+        p.wait_for_selector('#avancePont')
+        ok('le bouton de correction ne passe pas sous la navigation',p.evaluate("document.getElementById('avancePont').getBoundingClientRect().bottom<=document.getElementById('nav').getBoundingClientRect().top+1"))
+        p.tap('#avancePont')
+    def lance(p):
+        p.locator('#pont').evaluate("e=>e.scrollIntoView({block:'center'})");p.tap('#pont')
+    avant=points(p); lance(p)
+    ok('ouvrir le pont ne donne pas de point',etat_pont(p) is None)
+    repondre(p,False); repondre(p,True)
+    p.reload();p.wait_for_timeout(600);calme(p);lance(p)
+    ok('le pont reprend à la troisième question',etat_pont(p)['jeu']=='EJ' and '3 sur 3' in p.inner_text('.etapes'))
+    p.screenshot(path=IMG/'pont-320-dark.png')
+    repondre(p,True); repondre(p,True)
+    ok('une revanche et deux réussites', etat_pont(p)['jeu']=='RJJ' and etat_pont(p)['z']==12)
+    p.tap('#finPont');calme(p)
+    ok('points du pont dans le total',points(p)==avant+12)
+    p.locator('#jo').evaluate('e=>e.click()')
+    p.locator('[data-passer]').first.evaluate('e=>e.click()')
+    ok('bilan sans nouveau gain',len(p.query_selector_all('[data-rep]'))==0 and etat_pont(p)['z']==12)
+    p.locator('[data-fiche]').first.evaluate('e=>e.click()')
+    p.tap('#bk')
+    ok('retour au bilan depuis la fiche',p.locator('#finPont').count()==1)
+    p.context.close()
+
+    # Trois vraies cartes de vocabulaire, un rattrapage, un second échec.
+    base={'meta':D['meta'],**{k:v for k,v in D.items() if k.startswith('card_')}}
+    p=page(base); calme(p); p.set_default_timeout(12000)
+    p.tap('[data-taille="3"]');p.reload();p.wait_for_timeout(700);calme(p)
+    ok('longueur mémorisée',p.get_attribute('[data-taille="3"]','aria-pressed')=='true')
+    avant=points(p);p.tap('#a')
+    for note in (1,1,3,3,1):
+        p.tap('#s');p.locator(f'button[data-g="{note}"]').evaluate('e=>e.click()')
+    p.wait_for_timeout(1200)
+    ok('une seule seconde chance par carte',p.locator('.resultats').count()==1 and '1 carte à retravailler' in p.inner_text('#app'))
+    ok('bilan exact sans points pour la même erreur répétée',points(p)-avant==8 and p.get_attribute('#gain','aria-label')=='8')
+    p.screenshot(path=IMG/'bilan-390-light.png')
+    p.locator('[data-pl="rev:erreurs"] .ph button').evaluate('e=>e.click()')
+    ok('les deux erreurs sont consultables',p.locator('[data-pl="rev:erreurs"] .retour-jeu').count()==2)
+    p.context.close()
+
 print('\nTout est bon.' if not pb else f'\n{len(pb)} raté(s).'); sys.exit(bool(pb))
