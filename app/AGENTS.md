@@ -35,7 +35,7 @@ Une idée tirée d'un livre porte aussi `liv` (titre, auteur, année) et `sol` :
 ## Où sont les choses
 
 - `index.html` : l'appli. `arbre.js` : icônes, domaines, planches
-- `mots.js`, `pq.js`, `plus.js`, `idees.js`, `horizons.js`, `livres.js`, `classiques.js` : les fiches. Un nouveau lot va dans un nouveau fichier, chargé dans `index.html` après les autres
+- `mots.js`, `pq.js`, `plus.js`, `idees.js`, `horizons.js`, `livres.js`, `classiques.js`, `jeux.js` : les fiches. Un nouveau lot va dans un nouveau fichier, chargé dans `index.html` après les autres
 - `mots/` : une maquette par mot. `usine.js`, `machines.css` : le moteur des maquettes
 - Un nouveau domaine se déclare à trois endroits : `window.CATS`, `DOM` et `PLACE` (`arbre.js`), et la liste des catégories dans `nouveauMot` (`index.html`)
 - Les catégories se replient partout avec `pli()` et `plis()` : fondu, hauteur animée, état gardé sur l'appareil. Toute nouvelle longue liste passe par là
