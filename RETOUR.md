@@ -100,3 +100,29 @@ Les pièces spécifiques restent dans leur fichier, notamment le tracé des mail
 - Contrôle complémentaire du SVG sur une sélection d’états au repos et en mouvement. Le maximum observé pour les animations est de 368 formes dessinées, soit 417 balises en comptant les groupes SVG du wagon. Les dessins qui changent seulement au réglage peuvent dépasser 400 formes. Le plus long dessin mesuré compte 164 582 caractères, sous la limite de 300 000.
 - Les vingt fiches ont été rouvertes avec leur maquette et leur lien de source à 320 pixels en clair et 390 pixels en sombre. Les essais complémentaires hors dépôt ont couvert les seuils du coffre, chaque combinaison de délai et d’appui du saut, les six réglages de la porte, les cases de la presse et les conditions de traversée du canal.
 - Les essais sous Chromium simulent le téléphone. La fluidité au doigt sous Safari sur un vrai iPhone et la synchronisation privée dans Claude restent à vérifier.
+
+## Théorie des jeux · premier lot
+
+Le [point de reprise](POINT_DE_REPRISE.md) rassemble le plan et la prochaine action. Les guides du dépôt demandent à chaque assistant de le mettre à jour avant de coder. La branche `theorie-des-jeux` part de `game-dev` à `d00e83b`. [Comparer seulement le nouveau lot](https://github.com/LRZGG/declic/compare/d00e83b...theorie-des-jeux).
+
+### À transmettre à Claude
+
+Pour la liste du mot du soir, ajouter le domaine `theorie` dans Société avec les cinq identifiants ci-dessous. La tâche privée n’a pas été modifiée. Le dilemme du prisonnier conserve son identifiant `dilemme`, sa maquette et son domaine `eco`. Des raccourcis dans l’arbre, le Labo et les Cartes le rendent accessible sans modifier les rangs ni le tirer deux fois au hasard.
+
+| Identifiant | Manipulation à essayer | Source de l’histoire |
+| --- | --- | --- |
+| `nash` | Passe de quatre à trois voitures sur le raccourci. Les deux répartitions sont stables, mais leurs durées totales diffèrent. | [Académie royale des sciences de Suède, 1994](https://www.nobelprize.org/prizes/economic-sciences/1994/press-release/) |
+| `point-focal` | Passe le téléphone après le premier choix et compare les rendez-vous avec et sans horloge. | [Prix Nobel, 2005](https://www.nobelprize.org/prizes/economic-sciences/2005/popular-information/) |
+| `chasse-cerf` | Déplace un pion, puis l’autre. Chacun peut assurer son lièvre, mais il faut les deux au poste pour le cerf. | [Rousseau, seconde partie du Discours](https://fr.wikisource.org/wiki/Discours_sur_l%E2%80%99origine_et_les_fondements_de_l%E2%80%99in%C3%A9galit%C3%A9_parmi_les_hommes/Seconde_partie) |
+| `ultimatum` | Refuse le partage et regarde les deux coupelles se vider. | [Güth, Schmittberger et Schwarze, 1982](https://ideas.repec.org/a/eee/jeborg/v3y1982i4p367-388.html), notice bibliographique vérifiée. Le texte intégral de l’article n’a pas été consulté. |
+| `donnant-donnant` | Efface l’exemple puis refuse et redonne. Compare les deux rangées avec un tour de décalage. | [Stanford Encyclopedia of Philosophy, section 14](https://plato.stanford.edu/entries/prisoner-dilemma/) |
+
+Les exemples sur les agents IA sont des scénarios pédagogiques. Le texte accessible du post de Jamie Sleight annonce vingt stratégies. Je n’ai pas pu vérifier la liste sur son visuel. Les cinq notions ont été choisies pour Déclic.
+
+### Où relire
+
+- `app/theorie.js` déclare le domaine et les fiches. `app/index.html` charge ce fichier, propose la catégorie au prof et affiche les raccourcis. `app/arbre.js` contient les icônes et les fils. `app/jeu.js` ajoute le domaine à la fin de la direction Société.
+- Les cinq fichiers de `app/mots/` utilisent le kit de Déclic selon les consignes Anatomy. La découpe des silhouettes du cerf et des lièvres reste locale à la maquette. Les anciens dessins, les données, le moteur et les accès à Claude restent intacts.
+- Les essais complémentaires ont couvert les sept répartitions de voitures, les choix cachés des deux joueurs avec les quatre réglages de l’horloge, les décisions des chasseurs, tous les partages entiers de dix jetons et les 256 suites de huit gestes du donnant-donnant.
+- L’arbre, les Cartes et le Labo ont été ouverts dans le nouveau domaine à 320 et 390 pixels en clair et en sombre. Les trois raccourcis ont été suivis à chaque fois. Les cinq quiz, les maquettes et les liens de source ont aussi été contrôlés dans leurs fiches. Le vrai Safari sur iPhone et la base privée restent à vérifier.
+- `node outils/verif.js` et `python3 outils/navigateur.py` terminent par « Tout est bon » avec 222 mots, 222 maquettes et 30 leçons. Les quatre planches de `python3 outils/planche.py nash point-focal chasse-cerf ultimatum donnant-donnant` ont été examinées, agrandissements compris. Les sapins ont été écartés des lièvres et chaque pile de jetons porte son total.

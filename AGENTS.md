@@ -4,6 +4,10 @@ Tu reprends une appli d'apprentissage que Lorenzo utilise sur iPhone. Elle a ét
 
 **Lis `app/AGENTS.md` avant de toucher à quoi que ce soit.** Il contient les règles du projet, les goûts de Lorenzo et ce qu'il a déjà refusé.
 
+## Avant chaque chantier
+
+Lis puis complète [POINT_DE_REPRISE.md](POINT_DE_REPRISE.md) avant de modifier le code. Écris le but, la branche, les étapes prévues et les contrôles. Actualise l’avancement et la prochaine action avant de passer la main. Garde le bilan détaillé dans `RETOUR.md`.
+
 ## Ce que c'est
 
 - Une appli web sans framework et sans étape de construction : HTML, CSS, JavaScript, des fichiers à plat
