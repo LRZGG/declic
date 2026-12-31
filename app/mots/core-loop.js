@@ -1,34 +1,65 @@
+/* Sur un circuit de train miniature, la locomotive dépense son charbon pour rejoindre la mine qui recharge le prochain tour. */
+// Les deux rails sont des ellipses concentriques. Le train suit la tangente.
+const voie = (a,d=0) => [(81+d)*Math.cos(a),(49+d)*Math.sin(a)];
 machine = {
-  titre: 'La récolte paie les semis',
-  explication: 'Potager fictif. Plante une graine, récolte puis garde de quoi repartir. Essaie aussi de tout vendre.',
-  cadrage: { points: [[-116, -56, -15], [116, -56, -15], [-116, 56, -15], [116, 56, -15], [-96, -40, 90], [96, -40, 90]], azimut: 66, elevation: 33, hauteur: 248 },
-  reglages: [{ id: 'n', nom: 'Fruits par graine', min: 1, max: 5, pas: 1, valeur: 3 }],
-  boutons: [{ id: 'tour', nom: 'Étape suivante' }, { id: 'vente', nom: 'Vider le stock' }],
-  etat: { phase: 1, vendu: 0 },
-  appuie(id, e, r) {
-    if (e.phase === 3) { e.phase = 0; e.vendu = 0; return; }
-    if (e.phase === 2 || (e.phase === 1 && id === 'vente')) {
-      e.vendu += r.n - (id === 'vente' ? 0 : 1);
-      e.phase = id === 'vente' ? 3 : 0;
-    } else if (id === 'tour') e.phase++;
-    else e.phase = 3;
+  titre: 'Le charbon du prochain tour',
+  explication: 'Circuit fictif. La locomotive brûle son charbon en un tour. La mine recharge le foyer au passage, sauf si tu fermes la trappe.',
+  cadrage: { points:[[-112,-72,-15],[112,72,-15],[-112,72,0],[112,-72,0],[-60,-64,51],[75,-50,36]], azimut:65, elevation:46, hauteur:257 },
+  reglages:[{id:'charge',nom:'Charbon fourni par la mine',min:0,max:4,pas:1,valeur:4}],
+  boutons:[{id:'go',nom:'Faire un tour'},{id:'reset',nom:'Recharger'}], etat:{t:0,stock:4,tours:0,marche:false},
+  appuie(id,e) {
+    if(id==='reset') Object.assign(e,{t:0,stock:4,tours:0,marche:false});
+    else if(e.stock) e.marche=true;
   },
-  dessine(e, r, P) {
-    let s = socle(P, -116, -50, 232, 100) + cylindre(P, -80, 0, 0, 22, 6);
-    if (!e.phase) s += couleur('jaune', cylindre(P, -80, 0, 6, 8, 7));
-    s += cylindre(P, -8, 0, 0, 23, 24) + cylindre(P, -8, 0, 24, 26, 5);
-    if (e.phase === 1) {
-      s += tige(P, [-8, 0, 29], [-8, 0, 71]);
-      for (let i = 0; i < r.n; i++) {
-        const x = -8 + (i % 2 ? 19 : -19), z = 36 + i * 10;
-        s += tige(P, [-8, 0, z - 7], [x, 0, z]) + couleur('jaune', cylindre(P, x, 0, z, 7, 9));
-      }
+  pas(dt,e,r) {
+    if(!e.marche) return false;
+    e.t=Math.min(e.stock/4,e.t+dt/3);
+    if(e.t===1) { e.tours++; e.stock=r.charge; e.t=0; e.marche=false; }
+    else if(e.t===e.stock/4) e.marche=false;
+    return e.marche;
+  },
+  dessine(e,r,P) {
+    let s=socle(P,-112,-72,224,144), lits='', rails='';
+    for(let i=0;i<36;i++){
+      const a=i*Math.PI/18;
+      lits+=k.onTop([voie(a,-11),voie(a,11)],0,P);
     }
-    s += boite(P, 46, -26, 0, 56, 52, 7);
-    if (e.phase === 2) for (let i = 0; i < r.n; i++) s += couleur('jaune', cylindre(P, 74, 0, 7 + 10*i, 12, 9));
-    return s;
+    for(const d of [-7,7]) for(const j of [0,1.3])
+      rails+=k.onTop(Array.from({length:80},(_,i)=>voie(i*Math.PI/40,d+j)),0,P,true);
+    s+=L(lits,'lo')+L(rails,'hi');
+    const a=2*Math.PI*e.t+Math.PI/2, [x,y]=voie(a);
+    const b=Math.atan2(49*Math.cos(a),-81*Math.sin(a));
+    const point=(u,v)=>[x+u*Math.cos(b)-v*Math.sin(b),y+u*Math.sin(b)+v*Math.cos(b)];
+    const caisse=(u,v,w,d,z,h)=>S(k.extrude([[u,v],[u+w,v],[u+w,v+d],[u,v+d]].map(p=>point(...p)),z,h,P,{bevel:.6}));
+    const roues=v=>[-13,0,13].map(u=>{
+      const j=k.pathOf(Array.from({length:28},(_,i)=>{const t=i*Math.PI/14;return k.iso([...point(u+6*Math.cos(t),v),6+6*Math.sin(t)],P)}),true);
+      return '<path class="ent" d="'+j+'"/>'+k.dotsSvg([k.iso([...point(u,v),6],P)],{size:2,tone:'hi'});
+    }).join('');
+    const face=Math.sin(P.azimuth*Math.PI/180-b)>0?1:-1;
+    let train=roues(-8*face)+caisse(-20,-8,40,16,7,5)+roues(8*face);
+    train+=caisse(-19,-8,15,16,12,17)+caisse(-21,-10,19,20,29,3);
+    for(const v of [-1,1]) if(v===face)
+      train+=plaque(P,[[-16,16],[-8,16],[-8,26],[-16,26]].map(([u,z])=>[...point(u,v*8),z]),0);
+    train+=caisse(-4,-7,22,14,12,10)+cylindre(P,...point(12,0),22,3,9)+cylindre(P,...point(12,0),31,5,3);
+    for(const u of [0,6]) train+=caisse(u,-8,2,16,12,11);
+    train+=cylindre(P,...point(2,0),22,3,5);
+    const reste=Math.max(0,Math.ceil(e.stock-4*e.t));
+    for(let i=0;i<reste;i++) train+=couleur('jaune',cylindre(P,...point(-15+7*(i%2),i<2?-4:4),32,3,4));
+    // Trémie entre les voies, sans masquer le train à quai.
+    let mine=boite(P,-23,-17,0,46,34,4);
+    for(const u of [-18,18]) mine+=boite(P,u-2,-14,4,4,28,20);
+    mine+=boite(P,-12,-12,4,24,24,2);
+    for(const u of [-12,12]) mine+=trait(P,[u,12,6],[u,16,24]);
+    mine+=plaque(P,[[-21,16,24],[21,16,24],[7,16,10],[-7,16,10]],2);
+    mine+=boite(P,-7,14,8,14,5,3);
+    mine+=boite(P,-23,-16,24,46,32,11)+boite(P,-25,-18,35,50,36,3);
+    mine+=L(k.planOutline({x:-22,y:-15,w:44,d:30,r:2},38,P));
+    for(let i=0;i<r.charge;i++) mine+=couleur('jaune',cylindre(P,-14+9*i,0,38,4,6));
+    if(y<0) return s+train+mine;
+    return s+mine+train;
   },
-  lecture(e) {
-    return ['Une graine en réserve. Plante-la.', 'Ça pousse. Passe à la récolte.', 'Garde un fruit pour semer en avançant, ou vends tout.', 'Plus de graines ! Touche pour recommencer.'][e.phase] + ' Fruits vendus : **' + e.vendu + '**.';
+  lecture(e,r) {
+    const reste=Math.ceil(e.stock-4*e.t);
+    return 'Tours : **'+e.tours+'**. '+(reste?'Charbon : **'+reste+'/4**.':'À sec ! Recharge pour repartir.');
   }
-};
+}
