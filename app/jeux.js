@@ -121,4 +121,64 @@ N('pity-timer', { fr: 'Pity timer', en: 'pity timer', lien: ['recompense-variabl
   cartes: [['Que compte la version à seuil ?', 'Les essais depuis le dernier gain concerné.'], ['Augmenter les chances garantit-il un maximum d’essais ?', 'Seulement si le gain devient certain à un moment donné.']],
   hist: 'En 2017, Blizzard annonce pour Hearthstone une carte légendaire garantie parmi les dix premiers paquets d’une nouvelle extension. Le détail important, c’est « premiers ». Cette annonce ne promet pas une légendaire à chaque tranche de dix paquets.',
   hs: ['Blizzard, changements des paquets', 'https://hearthstone.blizzard.com/en-us/news/20852959'] });
+
+N('game-feel', { fr: 'Game feel', en: 'game feel', lien: ['coyote-time', 'inertie', 'affordance'],
+  sens: 'La sensation que te donne un jeu sous les doigts, du moment où tu appuies jusqu’à la réaction que tu vois, entends ou ressens.',
+  image: 'Deux sonnettes sonnent aussi fort. L’une fait clic sous le doigt et répond aussitôt. Avec l’autre, tu appuies deux fois parce que tu doutes.',
+  ou: [['Course', 'Règle le temps que met la voiture à braquer.'], ['Combat', 'Marque l’impact par une brève pause.'], ['Dessin', 'Fais suivre le trait au plus près du stylet.']],
+  prompt: ['Rends le saut meilleur.', 'Compare le game feel de deux sauts de même hauteur. Change seulement le temps passé près du sommet.'],
+  dire: 'La règle me plaît. C’est le game feel qui coince quand je relâche le bouton.',
+  pas: ['style graphique', 'Un dessin peut être superbe et donner une impression de lourdeur dès que tu bouges.'],
+  q: 'Comment isoler la sensation de freinage ?', choix: ['Garder la piste et changer la réponse du frein', 'Changer la piste et le moteur ensemble', 'Comparer les affiches des voitures'], pq: 'Tu veux sentir ce que fait la commande en gardant le reste pareil.',
+  cartes: [['Qu’observer juste après avoir appuyé ?', 'Le délai et la réponse du jeu.'], ['Comment donner du poids à un coup sans toucher aux dégâts ?', 'Essayer une très courte pause au contact.']],
+  hist: 'Dans Celeste, si tu gardes le bouton enfoncé, la gravité est divisée par deux près du sommet du saut. Maddy Thorson explique que ça laisse un peu plus de temps pour viser la réception. Un détail qu’on sent sans forcément le voir.',
+  hs: ['Maddy Thorson, Celeste & Forgiveness', 'https://www.mattmakesgames.com/articles/celeste_and_forgiveness/index.html'] });
+
+N('coyote-time', { fr: 'Coyote time', en: 'coyote time', lien: ['game-feel', 'difficulte', 'i-frames'],
+  sens: 'Un bref délai pendant lequel tu peux encore sauter alors que tes pieds viennent de quitter le bord.',
+  image: 'La porte du train vient de se fermer, mais le bouton permet encore de la rouvrir un instant avant le départ.',
+  ou: [['Plateformes', 'Accepte un saut un peu tardif.'], ['Glisse', 'Laisse le skateur décoller juste après la rampe.'], ['Test', 'Décale l’appui image par image après le bord.']],
+  prompt: ['Facilite les sauts.', 'Teste le coyote time à vitesse constante. À quelle image après le bord le saut cesse-t-il de partir ?'],
+  dire: 'Je suis déjà dans le vide, mais le coyote time me sauve.',
+  pas: ['mise en mémoire de l’appui', 'Là, tu appuies trop tôt et le jeu attend le sol. Ici, tu appuies trop tard et le jeu accepte encore.'],
+  q: 'Quelle commande utilise cette tolérance ?', choix: ['Saut demandé juste après avoir quitté le sol', 'Saut demandé avant d’atterrir puis exécuté au contact', 'Second saut en plein vol après un premier saut'], pq: 'Le jeu prolonge le droit de sauter que tu avais au sol.',
+  cartes: [['Quand le délai commence-t-il ?', 'Quand tu quittes le bord sans sauter.'], ['Pourquoi courir plus vite change-t-il la distance permise ?', 'À durée égale, tu parcours plus de terrain.']],
+  hist: 'Dans son billet sur Celeste, Maddy Thorson met côte à côte deux astuces. On peut demander un saut après le bord. Et si on appuie un peu avant de retomber et qu’on maintient le bouton, on repart dès le contact. Le jeu pardonne dans les deux sens.',
+  hs: ['Maddy Thorson, Celeste & Forgiveness', 'https://www.mattmakesgames.com/articles/celeste_and_forgiveness/index.html'] });
+
+N('hitbox', { fr: 'Hitbox', en: 'hitbox', lien: ['i-frames', 'game-feel', 'abstraction'],
+  sens: 'La zone invisible que le jeu utilise pour décider si un coup touche. Elle peut dépasser du dessin ou s’arrêter avant lui.',
+  image: 'Regarde un tampon encreur. Le manche est large mais seul le relief couvert d’encre laisse une marque sur le papier.',
+  ou: [['Combat', 'Vérifie quelle partie de la lame frappe.'], ['Tir', 'Teste la largeur réelle du rayon.'], ['Sport', 'Dessine la zone où la raquette renvoie la balle.']],
+  prompt: ['Mon épée rate.', 'Superpose la hitbox de la lame et la zone sensible de la cible. Sur quelle image se croisent-elles ?'],
+  dire: 'La pointe traverse le manteau. Est-ce que la hitbox l’atteint aussi ?',
+  pas: ['hurtbox', 'Dans le vocabulaire du combat, l’une donne le coup et la hurtbox indique où on peut le recevoir.'],
+  q: 'L’éclair dessiné traverse la cible sans dégât. Que vérifier d’abord ?', choix: ['Le chevauchement des zones actives', 'La couleur du décor', 'Le score du joueur'], pq: 'L’éclair peut n’être qu’un effet visuel. Le test porte sur les zones au moment du coup.',
+  cartes: [['Pourquoi afficher les volumes invisibles ?', 'Pour comparer ce que le joueur voit avec le contact calculé.'], ['Quel côté porte la hurtbox ?', 'La cible qui peut recevoir le coup.']],
+  hist: 'Dans Melee, si la pointe et le reste de l’épée de Marth touchent ensemble lors de son attaque aérienne vers le bas, la pointe a priorité. Dans Brawl, c’est l’inverse. Pour changer le coup, il suffisait de changer l’ordre des zones.',
+  hs: ['SmashWiki, Hitbox', 'https://www.ssbwiki.com/Hitbox'] });
+
+N('i-frames', { fr: 'I-frames', en: 'invincibility frames', lien: ['hitbox', 'coyote-time', 'game-feel'],
+  sens: 'Les images d’une action pendant lesquelles ton personnage échappe à certains dégâts, même sur le trajet du coup.',
+  image: 'Imagine un portique qui cesse de biper un court instant. Tu passes au même endroit. Tout dépend du moment où tu le traverses.',
+  ou: [['Esquive', 'Traverse un coup pendant la roulade.'], ['Retour en jeu', 'Protège brièvement celui qui revient.'], ['Test', 'Décale une attaque longue jusqu’à la fin de la protection.']],
+  prompt: ['Ma roulade marche mal.', 'Marque les i-frames sur la chronologie. Vérifie si le piège frappe encore après la dernière image protégée.'],
+  dire: 'J’ai lancé la roulade trop tôt, mes i-frames étaient déjà passées.',
+  pas: ['déplacement', 'Sortir du trajet évite le contact. La protection peut aussi marcher sur place.'],
+  q: 'Un rayon reste actif après la fin de ta protection. Que peut-il se passer ?', choix: ['Il te touche dès que tu redeviens vulnérable', 'Il disparaît forcément', 'Tu restes protégé jusqu’à sa disparition'], pq: 'La protection a une durée. Un danger persistant peut être encore là à la sortie.',
+  cartes: [['Que comparer sur la chronologie ?', 'Les images dangereuses et celles où tu es protégé.'], ['Faut-il forcément bouger pour éviter le coup ?', 'Non. Une esquive sur place peut suffire.']],
+  hist: 'SmashWiki montre Kirby sur la route à Onett. Une voiture arrive et l’esquive sur place le sauve. Dans ce jeu, on parle précisément d’intangibilité. Le coup passe sans même produire la petite pause de contact.',
+  hs: ['SmashWiki, Intangibility', 'https://www.ssbwiki.com/Intangibility'] });
+
+N('elo-mmr', { fr: 'Elo et MMR', en: 'Elo rating and matchmaking rating', lien: ['equilibrage', 'calibration', 'incertitude'],
+  sens: 'Une méthode pour réviser une cote selon le résultat attendu, et un nom général pour la note qui sert à te trouver des adversaires. La seconde peut utiliser une autre méthode.',
+  image: 'Au club, tu bats le favori. Ça change plus l’avis du sélectionneur sur toi que si tu avais battu un débutant.',
+  ou: [['Échecs', 'Mets la cote à jour après le tournoi.'], ['Jeu en ligne', 'Cherche un adversaire de force voisine.'], ['Prévision', 'Compare les résultats attendus aux résultats obtenus.']],
+  prompt: ['Fais un classement.', 'Montre la variation Elo pour deux victoires contre des adversaires différents. Sépare ce calcul du MMR utilisé pour former les matchs.'],
+  dire: 'Je vois mon rang. Est-ce que je connais pour autant mon MMR ?',
+  pas: ['rang visible', 'Le badge que tu vois peut évoluer à un autre rythme que la note interne.'],
+  q: 'À coefficient égal, quelle victoire rapporte le plus en Elo ?', choix: ['Battre quelqu’un de mieux coté', 'Battre quelqu’un de moins bien coté', 'Les deux rapportent toujours pareil'], pq: 'La différence entre le résultat et l’attente est plus grande quand on te donnait peu de chances.',
+  cartes: [['Que compare Elo après la partie ?', 'Le résultat réel au score attendu.'], ['Un MMR suit-il forcément la formule Elo ?', 'Non. Le nom dit à quoi sert la note, pas comment elle est calculée.']],
+  hist: 'Riot garde secrète la note qui sert à former les matchs de League of Legends. Pourtant, elle laisse des traces. Le studio explique que les points gagnés et perdus servent à rapprocher le rang affiché de cette estimation cachée.',
+  hs: ['Riot Games, MMR, Rank, and LP', 'https://support-leagueoflegends.riotgames.com/hc/en-us/articles/4405781372051-MMR-Rank-and-LP'] });
 }

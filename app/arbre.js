@@ -5,6 +5,11 @@ window.ARBRE = (() => {
 const o = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`, q = (x, y, w, h = w, r = 1.5) => `M${x + r} ${y}h${w - 2 * r}q${r} 0 ${r} ${r}v${h - 2 * r}q0 ${r} ${-r} ${r}h${-(w - 2 * r)}q${-r} 0 ${-r} ${-r}v${-(h - 2 * r)}q0 ${-r} ${r} ${-r}z`;
 const tuiles = (x, y, n, w, p, sauf = []) => { let r = ''; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (!sauf.includes(j * n + i)) r += q(x + i * p, y + j * p, w); return r; };
 const GL = {
+  'game-feel': { s: q(10, 18, 20, 10, 4) + 'M20 6V13M10 9 14 14M30 9 26 14', t: 'M6 32H34' },
+  'coyote-time': { s: 'M4 23H16V34M28 34V23H36', d: 'M9 18H20Q27 3 35 17', f: o(20, 18, 3) },
+  hitbox: { d: q(6, 6, 28, 28), s: 'M10 30 27 10 30 10 30 14 13 32M9 22 18 30' },
+  'i-frames': { t: q(4, 10, 8, 20) + q(28, 10, 8, 20), s: 'M20 7 26 10V20Q26 26 20 31Q14 26 14 20V10Z' },
+  'elo-mmr': { t: 'M6 8V33H35', s: 'M10 28 16 21 22 25 32 10M24 10H32V18', f: o(16, 21, 2) },
   serie: { s: q(6, 9, 28, 24) + 'M6 16H34M13 6V12M27 6V12M10 24L13 27 18 21M21 24L24 27 30 20' },
   zeigarnik: { s: 'M34 20A14 14 0 1 1 20 6', d: 'M20 6A14 14 0 0 1 34 20', f: o(20, 20, 3) },
   surjustification: { s: o(20, 15, 9) + 'M14 22 10 34 20 29 30 34 26 22', f: o(20, 15, 3) },
@@ -301,7 +306,9 @@ const PLACE = {
     'paradoxe-choix', 'core-loop', 'metajeu',
     'difficulte', 'grind', 'equilibrage',
     'zeigarnik', 'serie', 'surjustification',
-    'dark-pattern', 'pity-timer'
+    'dark-pattern', 'pity-timer', 'game-feel',
+    'hitbox', 'i-frames', 'coyote-time',
+    'elo-mmr'
   ], [
     ['affordance', ['loi-fitts']],
     ['flow', ['recompense-variable']],
@@ -311,7 +318,10 @@ const PLACE = {
     ['difficulte', ['grind']],
     ['grind', ['serie']],
     ['serie', ['zeigarnik', 'surjustification', 'pity-timer']],
-    ['dark-pattern', ['pity-timer']]
+    ['dark-pattern', ['pity-timer']],
+    ['game-feel', ['coyote-time']],
+    ['hitbox', ['i-frames']],
+    ['i-frames', ['coyote-time', 'elo-mmr']]
   ]],
   lang: [['implicite', 'polysemie', 'performatif', 'metaphore', 'sapir-whorf'], [['implicite', ['polysemie']], ['metaphore', ['sapir-whorf']]]],
   rhet: [['homme-de-paille', 'faux-dilemme', 'ethos', 'pente-glissante', 'overton'], [['homme-de-paille', ['faux-dilemme', 'pente-glissante']]]],
