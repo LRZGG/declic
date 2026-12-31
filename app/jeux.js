@@ -181,4 +181,64 @@ N('elo-mmr', { fr: 'Elo et MMR', en: 'Elo rating and matchmaking rating', lien: 
   cartes: [['Que compare Elo après la partie ?', 'Le résultat réel au score attendu.'], ['Un MMR suit-il forcément la formule Elo ?', 'Non. Le nom dit à quoi sert la note, pas comment elle est calculée.']],
   hist: 'Riot garde secrète la note qui sert à former les matchs de League of Legends. Pourtant, elle laisse des traces. Le studio explique que les points gagnés et perdus servent à rapprocher le rang affiché de cette estimation cachée.',
   hs: ['Riot Games, MMR, Rank, and LP', 'https://support-leagueoflegends.riotgames.com/hc/en-us/articles/4405781372051-MMR-Rank-and-LP'] });
+
+N('procedural', { fr: 'Génération procédurale', en: 'procedural generation', lien: ['jeu-emergent', 'recursif', 'complexite'],
+  sens: 'Faire fabriquer du contenu par des règles plutôt que dessiner chaque résultat à la main.',
+  image: 'Tu règles un métier à tisser. Tu choisis les fils et l’ordre des passages. La machine produit le motif sur toute la longueur.',
+  ou: [['Terrain', 'Creuse les vallées selon la hauteur du sol.'], ['Musique', 'Fais varier un rythme selon une règle.'], ['Donjon', 'Place les salles puis vérifie que la sortie reste accessible.']],
+  prompt: ['Fais des niveaux aléatoires.', 'Donne une règle de génération procédurale, une graine pour retrouver le niveau et un test qui rejette les sorties bloquées.'],
+  dire: 'Garde la graine et la version du générateur. Je veux retrouver ce ravin.',
+  pas: ['hasard pur', 'Une règle peut être entièrement déterministe. Même avec du hasard, tu peux imposer des contraintes.'],
+  q: 'Comment retrouver une carte avec un générateur déterministe ?', choix: ['Garder la graine, les réglages et la version', 'Garder seulement sa taille', 'Choisir une autre graine'], pq: 'La graine fixe le point de départ. Le programme et ses réglages décident de la suite.',
+  cartes: [['À quoi sert une graine ?', 'À retrouver le même départ dans un calcul reproductible.'], ['Pourquoi vérifier la sortie du donjon ?', 'Produire des salles ne garantit pas un chemin entre elles.']],
+  hist: 'Dans No Man’s Sky, une planète que tu vois au-dessus de l’horizon peut devenir ton prochain lieu d’atterrissage. Hello Games présente ces mondes comme les parties d’une même galaxie produite par des règles. Ce qui ressemble à un fond de décor se visite.',
+  hs: ['Hello Games, No Man’s Sky', 'https://www.nomanssky.com/about/'] });
+
+N('power-creep', { fr: 'Power creep', en: 'power creep', lien: ['equilibrage', 'metajeu', 'reine-rouge'],
+  sens: 'Au fil des nouveautés, la puissance disponible monte et les anciennes options perdent leur intérêt à coût égal.',
+  image: 'Chaque année, la cantine propose un plus gros sandwich au même prix. L’ancien reste au menu. Qui le choisit encore si tout le reste est identique ?',
+  ou: [['Cartes', 'Repère la même créature avec un pouvoir gratuit en plus.'], ['Équipement', 'Compare les dégâts à prix égal sur plusieurs saisons.'], ['Défis', 'Rejoue un ancien combat avec les objets récents.']],
+  prompt: ['Ajoute une arme plus forte.', 'Teste le power creep à budget égal sur plusieurs extensions. Donne à la nouvelle arme une spécialité qui laisse une place à l’ancienne.'],
+  dire: 'L’épée n’a rien perdu, pourtant personne ne la prend. Regarde le power creep.',
+  pas: ['progression du personnage', 'Devenir fort dans une partie est prévu par beaucoup de jeux. Ici, on compare les options offertes au fil des mises à jour.'],
+  q: 'Quel signe chercher sur plusieurs saisons ?', choix: ['À coût égal, le neuf surpasse régulièrement l’ancien sans contrepartie', 'Les joueurs apprennent les commandes', 'Le héros monte de niveau'], pq: 'C’est le catalogue lui-même qui monte en puissance.',
+  cartes: [['Pourquoi comparer à coût égal ?', 'Un prix plus élevé peut justifier un avantage.'], ['Comment donner envie d’essayer le neuf autrement ?', 'Lui donner un usage distinct avec une vraie faiblesse.']],
+  hist: 'En 2016, Blizzard annonce deux façons de jouer à Hearthstone. Le mode Libre conserve les anciennes cartes. Le mode Standard en écarte une partie. Parmi les raisons avancées, une carte neuve a plus de chances de compter quand elle a moins de concurrentes.',
+  hs: ['Blizzard, A New Way to Play', 'https://hearthstone.blizzard.com/en-us/news/19995505'] });
+
+N('robinets', { fr: 'Robinets et éviers', en: 'sources and sinks', lien: ['stock-flux', 'grind', 'power-creep'],
+  sens: 'Les mécanismes qui font entrer une ressource dans le jeu et ceux qui la retirent pour de bon.',
+  image: 'Dans un bain, le niveau dépend de ce qui coule et de ce qui part par la bonde. Remplir un verre puis le vider dans la baignoire ne change rien au total.',
+  ou: [['Monnaie', 'Compare les primes créées aux taxes qui retirent des pièces.'], ['Artisanat', 'Compte le bois récolté et le bois consommé.'], ['Énergie', 'Compare la recharge aux dépenses de chaque action.']],
+  prompt: ['Il y a trop d’or.', 'Liste les robinets et éviers d’or. Isole les échanges entre joueurs et calcule le solde d’une journée.'],
+  dire: 'À qui va la pièce ? Si un autre joueur la garde, ce n’est pas un évier.',
+  pas: ['transfert', 'Payer un joueur change le propriétaire. Verser une taxe que le jeu détruit réduit le total.'],
+  q: 'Tu paies un joueur et le jeu détruit une commission. Qu’est-ce qui sort de la circulation ?', choix: ['La commission seule', 'Tout le prix', 'Rien du tout'], pq: 'Le vendeur peut redépenser ce qu’il reçoit. Personne ne peut redépenser la commission.',
+  cartes: [['Quel calcul donne la variation due aux règles ?', 'Créations moins destructions.'], ['Une vente entre joueurs crée-t-elle de l’or ?', 'Non. L’or existant change de main.']],
+  hist: 'Dans son rapport de janvier 2025, l’équipe d’EVE Online tient les comptes de sa monnaie, l’ISK. Les primes pour les cibles abattues apparaissent d’un côté et les taxes sur les transactions de l’autre. Même dans l’espace, on peut lire où passe la monnaie.',
+  hs: ['EVE Online, graphique ISK Sinks and Faucets', 'https://www.eveonline.com/news/view/monthly-economic-report-january-2025'] });
+
+N('rollback', { fr: 'Rollback', en: 'rollback netcode', lien: ['game-feel', 'i-frames', 'cache'],
+  sens: 'En ligne, avancer en devinant la commande de l’autre. Si on s’est trompé, revenir au dernier état sûr et recalculer jusqu’au présent avec la vraie commande.',
+  image: 'Tu tiens le score et tu crois qu’un panier vaut deux points. Après le panier suivant, l’arbitre confirme qu’il en valait trois. Tu repars de ta feuille et refais le total.',
+  ou: [['Duel', 'Corrige une parade reçue en retard.'], ['Course', 'Recalcule la trajectoire après un freinage imprévu.'], ['Test', 'Rejoue les mêmes entrées et vérifie que tu retrouves le même état.']],
+  prompt: ['Réduis le lag.', 'Simule un rollback. L’autre joueur s’arrête mais sa commande arrive en retard. Montre la position prévue puis corrigée.'],
+  dire: 'Le jeu m’a montré le coup, puis le rollback a rétabli la parade.',
+  pas: ['délai de commande', 'Attendre retarde la réponse. Prédire la rend immédiate au risque de devoir corriger ce qu’on a vu.'],
+  q: 'La commande reçue confirme la prévision. Que faut-il refaire pour cette commande ?', choix: ['Rien', 'Toute la partie', 'Seulement le dernier son'], pq: 'Il n’y a aucun écart à corriger.',
+  cartes: [['Que faut-il pouvoir restaurer ?', 'Un état du jeu antérieur à la première erreur.'], ['Pourquoi viser un calcul déterministe ?', 'Pour que les mêmes commandes rejouées depuis le même état donnent le même résultat.']],
+  hist: 'Le site de GGPO raconte comment sa bibliothèque a trouvé sa place dans Skullgirls. Le programmeur Mike Zaimont l’a intégrée au premier jeu de Lab Zero Games. Le jeu doit notamment savoir calculer une image sans l’afficher pour rattraper le présent.',
+  hs: ['GGPO, fonctionnement et intégration', 'https://www.ggpo.net/'] });
+
+N('jeu-emergent', { fr: 'Jeu émergent', en: 'emergent gameplay', lien: ['emergence', 'procedural', 'core-loop'],
+  sens: 'Une manière de jouer que les joueurs découvrent en combinant des règles, sans qu’une commande spéciale ait été prévue pour ça.',
+  image: 'Avec des chaises et une couverture, tu fabriques une cabane. Il n’y avait pas de bouton « construire un toit ».',
+  ou: [['Aventure', 'Empile des objets pour franchir une clôture.'], ['Course', 'Utilise le souffle d’un obstacle pour gagner de la vitesse.'], ['Construction', 'Fais d’un objet flottant un pont improvisé.']],
+  prompt: ['Ajoute un raccourci.', 'Cherche du jeu émergent avec les règles de flottaison et de déplacement. Peut-on traverser sans coder un pont ?'],
+  dire: 'Le joueur a détourné la caisse pour en faire un escalier. Voilà du jeu émergent.',
+  pas: ['génération procédurale', 'Le programme peut fabriquer le terrain. Ici, c’est toi qui trouves quoi faire des règles disponibles.'],
+  q: 'Quelle traversée vient de la combinaison des règles ?', choix: ['Aligner des caisses qui flottent et marcher dessus', 'Appuyer sur « traverser »', 'Suivre une cinématique de traversée'], pq: 'Porter un objet, le faire flotter et marcher dessus suffisent à inventer le pont.',
+  cartes: [['Faut-il forcément exploiter un bug ?', 'Non. Des règles qui fonctionnent comme prévu peuvent donner un usage inattendu.'], ['Comment savoir quelles règles rendent une astuce possible ?', 'Retire-les une par une et essaie à nouveau.']],
+  hist: 'Quand la redstone est arrivée dans Minecraft, marcher sur la poudre suffisait à la casser. Le studio raconte que ce détail a vite disparu. Des joueurs sont allés jusqu’à assembler des ordinateurs fonctionnels avec les circuits du jeu.',
+  hs: ['Minecraft, Block of the Week: Redstone', 'https://www.minecraft.net/en-us/article/block-week-redstone'] });
 }
