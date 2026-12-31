@@ -2,7 +2,7 @@
    JEU.calcul(o) reçoit { jours, cartes, appris, notions, boss, aujourdhui, plus, gap }. */
 window.JEU = (() => {
 /* les six directions du cristal et leurs domaines, dans l'ordre des branches */
-const FAM = ['Idées', 'Société', 'Esprit et vie', 'Sciences', 'Machines', 'Conception'], RANGES = [['penser', 'philo', 'rhet', 'lang'], ['droit', 'strat', 'eco', 'sys'], ['cerveau', 'neuro', 'vivant', 'chimie'], ['phys', 'cosmos', 'sci', 'maths'], ['ia', 'robo', 'code'], ['dp', 'pq', 'design']];
+const FAM = ['Idées', 'Société', 'Esprit et vie', 'Sciences', 'Machines', 'Conception'], RANGES = [['penser', 'philo', 'rhet', 'lang'], ['droit', 'strat', 'eco', 'sys', 'theorie'], ['cerveau', 'neuro', 'vivant', 'chimie'], ['phys', 'cosmos', 'sci', 'maths'], ['ia', 'robo', 'code'], ['dp', 'pq', 'design']];
 /* une seule échelle partout : le modèle de Dreyfus, plus Maître */
 const RANGS = ['Novice', 'Débutant avancé', 'Compétent', 'Performant', 'Expert', 'Maître'];
 /* les points : ce qui fait vraiment apprendre rapporte le plus */

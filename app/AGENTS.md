@@ -2,6 +2,8 @@
 
 Pour tout assistant qui modifie cette appli. Lorenzo s'en sert sur iPhone pour apprendre. Lis ce fichier avant de toucher à quoi que ce soit.
 
+Avant de commencer, lis et actualise `../POINT_DE_REPRISE.md` à la racine du dépôt. Note le plan, les vérifications et ce qui reste à faire pour le prochain assistant. Le plan du projet reste hors de l’appli.
+
 ## La règle numéro un
 
 Un mot n'est jamais ajouté à moitié. Chaque mot arrive avec, dans la même mise à jour :
@@ -35,7 +37,7 @@ Une idée tirée d'un livre porte aussi `liv` (titre, auteur, année) et `sol` :
 ## Où sont les choses
 
 - `index.html` : l'appli. `arbre.js` : icônes, domaines, planches
-- `mots.js`, `pq.js`, `plus.js`, `idees.js`, `horizons.js`, `livres.js`, `classiques.js` : les fiches. Un nouveau lot va dans un nouveau fichier, chargé dans `index.html` après les autres
+- `mots.js`, `pq.js`, `plus.js`, `idees.js`, `horizons.js`, `livres.js`, `classiques.js`, `jeux.js`, `theorie.js` : les fiches. Un nouveau lot va dans un nouveau fichier, chargé dans `index.html` après les autres
 - `mots/` : une maquette par mot. `usine.js`, `machines.css` : le moteur des maquettes
 - Un nouveau domaine se déclare à trois endroits : `window.CATS`, `DOM` et `PLACE` (`arbre.js`), et la liste des catégories dans `nouveauMot` (`index.html`)
 - Les catégories se replient partout avec `pli()` et `plis()` : fondu, hauteur animée, état gardé sur l'appareil. Toute nouvelle longue liste passe par là
@@ -61,5 +63,6 @@ Une idée tirée d'un livre porte aussi `liv` (titre, auteur, année) et `sol` :
 2. Teste chaque maquette aux valeurs extrêmes, et regarde le dessin
 3. Ouvre l'arbre, le Labo et les Cartes à 390 et 320 pixels, en clair et en sombre
 4. Ne touche jamais à ses données : notes, cartes, progression
-5. Mets à jour la tâche planifiée « Mot du jour Déclic » : la liste des mots déjà pris et les domaines. Sinon elle risque de reproposer un mot
-6. L'appli reste privée. Ne change jamais le partage
+5. Refais `deja-pris.txt` avec `node outils/verif.js --liste`. La tâche du mot du soir le lit pour ne pas reproposer un mot. Un nouveau domaine se signale aussi à Claude, qui l'ajoute dans la tâche
+6. Le mot du soir vit dans la base de Lorenzo, que Codex ne voit pas. S'il porte le même nom qu'un mot des fichiers, `motsTous()` n'en fait qu'une fiche
+7. L'appli reste privée. Ne change jamais le partage
