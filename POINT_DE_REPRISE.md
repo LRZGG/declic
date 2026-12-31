@@ -2,16 +2,23 @@
 
 Ce fichier est le rendez-vous commun de Claude et Codex. Lis-le avec `AGENTS.md` et `app/AGENTS.md`. Avant de commencer une tâche, indique ici le but, la branche de départ, les étapes prévues, les vérifications et ce qui doit rester intact. Pendant le travail, distingue ce qui est fait de ce qui reste. Avant de passer la main, ajoute les résultats, le prochain geste et les liens utiles. Ne note aucune donnée personnelle.
 
-## En cours · Relecture et mise en ligne par Claude
+## Fait · Relecture et mise à jour de l'appli par Claude
 
-Branche de départ : `theorie-des-jeux` à `c794990`, qui contient aussi la PR 1.
+Les PR 1 et 2 sont relues. Les 25 maquettes passent, sans reprise de dessin. L'appli privée contient maintenant les deux lots. **Aucune PR n'est fusionnée** : Lorenzo décide.
 
-1. Relire le code des deux PR, lancer les trois contrôles et regarder les 25 maquettes aux extrêmes.
-2. Corriger seulement ce qui est cassé, sur cette branche.
-3. Mettre à jour l'appli privée de Lorenzo, sans toucher à ses données ni au partage, puis la liste du mot du soir.
-4. Noter le résultat ici. Aucune fusion : Lorenzo décide.
+Corrigé sur `theorie-des-jeux` :
 
-Doit rester intact : `usine.js`, `atelier.js`, `iso-kit.js`, les identifiants, le format des données.
+- « Point focal » existait déjà : c'est un mot du soir, dans la base privée que Codex ne voit pas. L'appli aurait caché la fiche de `theorie.js`, avec sa maquette et ses fils. `motsTous()` n'en fait maintenant qu'une fiche. Pas encore appris : la fiche des fichiers, avec la date et l'histoire du soir. Déjà appris : l'identifiant et la progression restent ceux du soir.
+- `app/deja-pris.txt` liste les mots de l'appli. La tâche du soir le lit. `node outils/verif.js --liste` le refait, et `verif.js` échoue s'il n'est pas à jour.
+- Deux essais ajoutés à `navigateur.py` pour ce cas.
+
+Contrôles : `verif.js` et `navigateur.py` finissent par « Tout est bon », 222 mots, 222 maquettes, 30 leçons. Version en ligne : `1798724064-2ff7`.
+
+Reste à faire :
+
+1. Lorenzo : essayer sur un vrai iPhone, surtout les maquettes animées et le point focal à deux.
+2. Lorenzo : dire s'il faut fusionner. La PR 2 contient la PR 1.
+3. Prochain chantier : partir de `theorie-des-jeux`, ou de `main` si c'est fusionné. « Tragédie des communs » existe déjà, c'est `biens-communs`.
 
 ## À relire · Théorie des jeux
 

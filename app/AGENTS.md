@@ -63,5 +63,6 @@ Une idée tirée d'un livre porte aussi `liv` (titre, auteur, année) et `sol` :
 2. Teste chaque maquette aux valeurs extrêmes, et regarde le dessin
 3. Ouvre l'arbre, le Labo et les Cartes à 390 et 320 pixels, en clair et en sombre
 4. Ne touche jamais à ses données : notes, cartes, progression
-5. Mets à jour la tâche planifiée « Mot du jour Déclic » : la liste des mots déjà pris et les domaines. Sinon elle risque de reproposer un mot
-6. L'appli reste privée. Ne change jamais le partage
+5. Refais `deja-pris.txt` avec `node outils/verif.js --liste`. La tâche du mot du soir le lit pour ne pas reproposer un mot. Un nouveau domaine se signale aussi à Claude, qui l'ajoute dans la tâche
+6. Le mot du soir vit dans la base de Lorenzo, que Codex ne voit pas. S'il porte le même nom qu'un mot des fichiers, `motsTous()` n'en fait qu'une fiche
+7. L'appli reste privée. Ne change jamais le partage

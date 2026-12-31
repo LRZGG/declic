@@ -183,7 +183,8 @@ function apprendre(p,x){if(!su(p.id))gagne(JEU.PTS.appris),put('pt_'+p.id,{k:'pt
 function creerNote(t,txt,x){const id='note_'+uid();put(id,{k:'note',t:String(t).trim().slice(0,120)||'Note',b:String(txt||'').trim(),cr:Date.now(),...x});return id}
 
 /* ---- les mots : ceux du fichier, plus un nouveau par jour écrit dans la base (k:'mot') ---- */
-const T=x=>String(x??''),motsTous=()=>{const B=all('mot').filter(m=>m.fr&&m.sens&&Array.isArray(m.choix)).sort((a,b)=>b.cr-a.cr);return[...B,...window.MOTS.filter(m=>!B.some(b=>T(b.fr).toLowerCase()===m.fr.toLowerCase()))]},M_=id=>motsTous().find(m=>m.id===id),appris=id=>{const d=D['mt_'+id];return d&&!d.del?d:null};
+const T=x=>String(x??''),/* un mot du soir déjà présent dans les fichiers ne fait qu'une fiche : pas encore appris, il prend celle des fichiers en gardant sa date et son histoire */
+motsTous=()=>{const F=new Map(window.MOTS.map(m=>[m.fr.toLowerCase(),m])),B=all('mot').filter(m=>m.fr&&m.sens&&Array.isArray(m.choix)).sort((a,b)=>b.cr-a.cr).map(b=>{const n=T(b.fr).toLowerCase(),m=F.get(n);if(!m)return b;F.delete(n);return appris(b.id)?{...b,cat:m.cat}:{...m,k:'mot',d:b.d,cr:b.cr,...(b.hist?{hist:b.hist,hs:b.hs}:{})}});return[...B,...F.values()]},M_=id=>motsTous().find(m=>m.id===id),appris=id=>{const d=D['mt_'+id];return d&&!d.del?d:null};
 const etatM=id=>{const d=appris(id);if(!d)return'non';const L=all('card').filter(c=>c.mo===id);if(L.length&&L.every(c=>c.g>=3&&c.S>=10))return'solide';return d.vd==='juste'?'compris':'partiel'};
 /* le mot du jour : le dernier arrivé le soir et pas encore vu, sinon le suivant de la liste ; rien si un mot a déjà été appris aujourd'hui */
 const motDuJour=()=>{if(all('mt').some(d=>d.d===today()))return null;const L=motsTous().filter(m=>!appris(m.id));return L.find(m=>m.k==='mot'&&m.d)||L.find(m=>m.k!=='mot')||L[0]||null};

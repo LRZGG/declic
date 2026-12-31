@@ -40,6 +40,11 @@ with sync_playwright() as pw:
                 p.tap(f'[data-v={v}]'); p.wait_for_timeout(500); calme(p); ok(f'{v} tient en largeur', large(p), f'{w} {th}'); p.screenshot(path=IMG / f'{v}-{w}-{th}.png')
             p.tap('[data-v=jour]'); p.wait_for_timeout(500); calme(p); p.tap('#hc'); p.wait_for_timeout(1600); calme(p); ok('explorer tient en largeur', large(p), f'{w} {th}'); p.screenshot(path=IMG / f'explorer-{w}-{th}.png'); p.context.close()
 
+    soir = {'k': 'mot', 'fr': 'Point focal', 'en': 'focal point', 'cat': 'strat', 'd': J(-1), 'cr': T(-1), 'at': 1, 'sens': 'Un essai.', 'image': 'Un essai.', 'q': 'Un essai ?', 'choix': ['a', 'b', 'c'], 'pq': '', 'dire': '', 'ou': [], 'prompt': ['', ''], 'pas': ['', ''], 'cartes': [], 'hist': 'Histoire du soir.', 'lien': []}
+    for nom, plus, attendu in (('pas encore appris', {}, 'point-focal'), ('déjà appris', {'mt_mot_essai': {'k': 'mt', 'cr': T(-1), 'd': J(-1), 'vd': 'juste', 'at': 1}}, 'mot_essai')):
+        p = page({**D, 'mot_essai': soir, **plus}); calme(p); p.tap('[data-v=cartes]'); p.wait_for_timeout(400); p.get_by_role('button', name='Mot du jour').first.click(); p.wait_for_timeout(500); calme(p)
+        r = p.evaluate("[...document.querySelectorAll('[data-w]')].filter(b=>b.textContent.includes('Point focal')).map(b=>b.dataset.w)"); ok('mot du soir aussi dans les fichiers, ' + nom, set(r) == {attendu}, str(r))
+        p.context.close()
     p = page(D); calme(p); cdp = p.context.new_cdp_session(p); env = lambda t, pts: cdp.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': [{'x': a, 'y': b, 'id': i} for i, (a, b) in enumerate(pts)]})
     def glisse(x, y, dx, dy):
         env('touchStart', [(x, y)])

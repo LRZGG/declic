@@ -38,7 +38,10 @@ function essaie(code) {
   let L = [{}]; for (const q of R) L = L.flatMap(r => [q.min, q.valeur, q.max].map(v => ({ ...r, [q.id]: v })));
   for (const r of L.slice(0, 120)) { let e = JSON.parse(JSON.stringify(m.etat || {})); vu(e, r); for (let i = 0; i < (B.length ? 12 : 1); i++) { if (B.length) m.appuie(B[i % B.length].id, e, r); let n = 0; while (m.pas && n < 900 && m.pas(.05, e, r)) { if (n++ % 20 === 0) vu(e, r); } if (n >= 900) throw Error('l\'animation ne s\'arrête jamais'); vu(e, r); } }
 }
-/* 4. ce qui a changé depuis le départ */
+/* 4. la liste des mots déjà pris, lue par la tâche du mot du soir : node outils/verif.js --liste la refait */
+const pris = 'Mots déjà pris dans Déclic. Fichier refait par : node outils/verif.js --liste\n' + Object.keys(w.CATS || {}).map(c => { const L = M.filter(m => (m.cat || 'penser') === c); return L.length ? `- ${c} (${w.CATS[c]}) : ` + L.map(m => `${m.fr} (${m.id})`).join(', ') + '\n' : ''; }).join('');
+if (process.argv.includes('--liste')) fs.writeFileSync(path.join(APP, 'deja-pris.txt'), pris); else if (!fs.existsSync(path.join(APP, 'deja-pris.txt')) || lis('deja-pris.txt') !== pris) dit('deja-pris.txt', 'pas à jour, lance : node outils/verif.js --liste');
+/* 5. ce qui a changé depuis le départ */
 const dep = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'depart.json'), 'utf8')).fichiers, ici = {}, va = d => { for (const f of fs.readdirSync(path.join(APP, d), { withFileTypes: true })) { const p = path.posix.join(d, f.name); if (f.isDirectory()) va(p); else ici[p] = crypto.createHash('sha256').update(fs.readFileSync(path.join(APP, p))).digest('hex'); } }; va('');
 const chg = Object.keys(ici).filter(f => dep[f] && dep[f] !== ici[f]), plus = Object.keys(ici).filter(f => !dep[f]), moins = Object.keys(dep).filter(f => !ici[f]);
 console.log(`${M.length} mots, ${P.length} leçons, ${nb} maquettes.`); console.log('Depuis le départ :', chg.length, 'modifiés,', plus.length, 'ajoutés,', moins.length, 'supprimés.'); for (const f of [...chg, ...plus.map(f => '+ ' + f), ...moins.map(f => '- ' + f)]) console.log('  ', f);
