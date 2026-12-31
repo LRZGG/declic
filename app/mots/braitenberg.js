@@ -1,0 +1,12 @@
+/* Deux yeux, deux moteurs. Trajet vraiment simulé, pas à pas. */
+const Lx = 34, Ly = 0;
+function route(e, r) { let x = -92, y = r.y, a = 0; const T = [[x, y]]; for (let i = 0; i < 150; i++) { const o = s => { const px = x + 9 * Math.cos(a + s * .6), py = y + 9 * Math.sin(a + s * .6), d = (px - Lx) ** 2 + (py - Ly) ** 2; return 1500 / (d + 420); }, g = o(-1), d = o(1), mg = e.x ? d : g, md = e.x ? g : d, v = .55 + (mg + md) * .5; a += (mg - md) * .3; x += v * 1.7 * Math.cos(a); y += v * 1.7 * Math.sin(a); T.push([x, y]); if (Math.abs(x) > 104 || Math.abs(y) > 56 || Math.hypot(x - Lx, y - Ly) < 11) break; } return { T, a, t: Math.hypot(x - Lx, y - Ly) < 13 }; }
+machine = {
+  titre: 'Croise deux fils, change de caractère',
+  explication: 'Un petit robot bleu, deux yeux, deux moteurs. Chaque œil voit la lampe jaune, et pousse un moteur. C\'est tout. En rouge, son trajet, calculé pas à pas. Croise les fils, et cherche le mot qui te vient pour le décrire.',
+  cadrage: { points: [[-112, -64, -15], [112, -64, -15], [-112, 64, -15], [112, 64, -15], [34, 0, 40]], azimut: 56, elevation: 42, hauteur: 300 },
+  reglages: [{ id: 'y', nom: 'Position de départ', min: -40, max: 40, pas: 4, valeur: 12 }], boutons: [{ id: 'x', nom: 'Croiser les fils' }], etat: { x: 0 },
+  appuie(id, e) { e.x = 1 - e.x; },
+  dessine(e, r, P) { const o = route(e, r), T = o.T, [x, y] = T[T.length - 1], X = Math.max(-102, Math.min(102, x)), Y = Math.max(-54, Math.min(54, y)); let s = socle(P, -112, -64, 224, 128) + cylindre(P, Lx, Ly, 0, 30, .5); for (let i = 3; i < T.length; i += 3) s += couleur('rouge', tige(P, [...T[i - 3].map((v, k) => Math.max(k ? -56 : -104, Math.min(k ? 56 : 104, v))), 1], [...T[i].map((v, k) => Math.max(k ? -56 : -104, Math.min(k ? 56 : 104, v))), 1])); return s + range(P, [{ x: Lx, y: Ly, svg: couleur('jaune', cylindre(P, Lx, Ly, 0, 6, 30)) }, { x: X, y: Y + .1, svg: couleur('bleu', cylindre(P, X, Y, 0, 8, 9) + cylindre(P, X + 6 * Math.cos(o.a - .6), Y + 6 * Math.sin(o.a - .6), 9, 2.2, 3) + cylindre(P, X + 6 * Math.cos(o.a + .6), Y + 6 * Math.sin(o.a + .6), 9, 2.2, 3)) }]); },
+  lecture(e, r) { const o = route(e, r); return (e.x ? '**Fils croisés.** ' : '**Fils droits.** ') + (o.t ? 'Il fonce sur la lampe. ' + (e.x ? 'On dirait qu\'il l\'attaque.' : 'Pile en face, ses deux yeux voient pareil : il ne peut pas l\'éviter.') : e.x ? 'Il tourne vers elle, attiré.' : 'Il se détourne et s\'enfuit. On dirait qu\'il a peur.') + ' Dedans, il y a toujours deux fils.'; }
+};

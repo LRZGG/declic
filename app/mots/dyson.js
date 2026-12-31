@@ -1,0 +1,10 @@
+/* Une étoile entourée de panneaux. Ce qu'on capte ressort toujours en chaleur. */
+const gd = n => { const p = Math.floor(Math.log10(n)), m = n / 10 ** p; const U = [[12, 'mille milliards'], [9, 'milliards'], [6, 'millions']]; for (const [k, t] of U) if (p >= k) return Math.round(n / 10 ** k) + ' ' + t; return String(Math.round(n)); };
+machine = {
+  titre: 'Un essaim autour du Soleil',
+  explication: 'Au centre, le Soleil. Autour, des satellites en bleu, chacun sur son orbite. Jaune : la lumière qui s\'échappe encore. Rouge : la chaleur que les satellites rejettent. Couvre l\'étoile, et cherche comment on la verrait de loin.',
+  cadrage: { points: [[-114, -66, -15], [114, -66, -15], [-114, 66, -15], [114, 66, -15], [92, 0, 84]], azimut: 54, elevation: 36, hauteur: 320 },
+  reglages: [{ id: 'p', nom: 'Lumière captée (%)', min: 0, max: 100, pas: 1, valeur: 45 }], boutons: [], etat: {},
+  dessine(e, r, P) { const l = [{ x: -26, y: 0, svg: couleur('jaune', cylindre(P, -26, 0, 0, 15, 26)) }], n = Math.round(r.p * .48); for (let i = 0; i < 48; i++) { const k = (i * 19) % 48; if (k >= n) continue; const g = i % 3, a = Math.floor(i / 3) / 16 * 2 * Math.PI + g * .13, R = 34 + g * 11, x = -26 + R * Math.cos(a) * 1.25, y = R * Math.sin(a) * 1.02; l.push({ x, y, svg: couleur('bleu', boite(P, x - 4, y - 3, 6 + g * 9, 8, 6, 9, 1)) }); } l.push({ x: 68, y: -34, svg: couleur('jaune', boite(P, 58, -46, 0, 20, 22, Math.max(1, (100 - r.p) * .8), 1)) }, { x: 94, y: 30, svg: couleur('rouge', boite(P, 84, 20, 0, 20, 22, Math.max(1, r.p * .8), 1)) }); return socle(P, -114, -66, 228, 132) + range(P, l); },
+  lecture(e, r) { const x = 3.8e26 * r.p / 100 / 2e13; return r.p === 0 ? 'Rien n\'est capté. **Tout part dans l\'espace.** Un seul pour cent suffirait largement.' : 'Énergie captée : environ **' + gd(x) + ' de fois** ce que consomme l\'humanité. ' + (r.p > 80 ? 'De loin, l\'étoile est presque éteinte, **mais elle brûle en infrarouge**. Impossible à cacher.' : 'De loin, l\'étoile paraît plus pâle, et un peu trop chaude en infrarouge.'); }
+};

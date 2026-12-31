@@ -1,0 +1,11 @@
+/* Cinq étages, 12 personnes chacun. Chaque année, on promeut le meilleur, ou quelqu'un au hasard. */
+function sim(e, r) { let g = 7; const h = () => (g = g * 16807 % 2147483647) / 2147483647, k = r.c / 100, L = Array.from({ length: 5 }, () => Array.from({ length: 12 }, () => 20 + h() * 80)); for (let a = 0; a < r.a * 12; a++) for (let n = 4; n > 0; n--) { L[n].splice(Math.floor(h() * L[n].length), 1); const S = L[n - 1], i = e.h ? Math.floor(h() * S.length) : S.indexOf(Math.max(...S)), v = S.splice(i, 1)[0]; L[n].push(k * v + (1 - k) * (20 + h() * 80)); S.push(n === 1 ? 20 + h() * 80 : k * 60 + (1 - k) * (20 + h() * 80)); } return L.map(l => l.reduce((a, b) => a + b, 0) / l.length); }
+machine = {
+  titre: 'On promeut le meilleur, et ensuite ?',
+  explication: 'Cinq étages d\'une entreprise, de la base au sommet. La hauteur est la compétence moyenne à chaque étage. Le curseur dit si être bon en bas aide à être bon en haut. À zéro, chaque étage est un autre métier. Vraie simulation, chiffres inventés.',
+  cadrage: { points: [[-110, -38, -15], [110, -38, -15], [-110, 38, -15], [110, 38, -15], [84, 0, 100]], azimut: 60, elevation: 30, hauteur: 290 },
+  reglages: [{ id: 'c', nom: 'Le bon d\'hier est le bon de demain (%)', min: 0, max: 100, pas: 10, valeur: 0 }, { id: 'a', nom: 'Années', min: 0, max: 10, pas: 1, valeur: 6 }], boutons: [{ id: 'h', nom: 'Le meilleur, ou au hasard' }], etat: { h: 0 },
+  appuie(id, e) { e.h = 1 - e.h; },
+  dessine(e, r, P) { return socle(P, -110, -38, 220, 76) + range(P, sim(e, r).map((v, i) => { const x = -84 + i * 42; return { x, y: 0, svg: boite(P, x - 18, -18, 0, 36, 36, 4 + i * 7, 2) + couleur(i ? (v < 58 ? 'rouge' : 'bleu') : 'jaune', cylindre(P, x, 0, 4 + i * 7, 12, v * .6)) }; })); },
+  lecture(e, r) { const L = sim(e, r), b = Math.round(L[0]), h = Math.round((L[1] + L[2] + L[3] + L[4]) / 4); return 'À la base : **' + b + '**. Chez les chefs : **' + h + '**. ' + (e.h ? 'Promu au hasard : au moins, on garde les meilleurs là où ils sont bons.' : r.c >= 70 ? 'Là, le meilleur en bas fait un bon chef. Promouvoir le meilleur marche.' : r.a === 0 ? 'Tout le monde vient d\'arriver.' : 'Chaque étage perd ses meilleurs, et ils deviennent des chefs ordinaires au-dessus.'); }
+};

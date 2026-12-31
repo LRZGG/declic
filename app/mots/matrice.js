@@ -1,0 +1,9 @@
+/* Quatre nombres qui déforment une grille. */
+machine = {
+  titre: 'Quatre nombres tordent la grille',
+  explication: 'Une matrice de 2 sur 2. Bleu : où part la flèche « 1 à droite ». Rouge : où part la flèche « 1 vers le fond ». Tout le reste de la grille suit ces deux-là. En jaune, ce que devient un carré.',
+  cadrage: { points: [[-104, -76, -10], [104, -76, -10], [-104, 76, -10], [104, 76, -10], [0, 0, 10]], azimut: 52, elevation: 48, hauteur: 300 },
+  reglages: [{ id: 't', nom: 'Tourner (°)', min: -90, max: 90, pas: 5, valeur: 25 }, { id: 'e', nom: 'Étirer vers la droite', min: 0, max: 2, pas: .1, valeur: 1.3 }, { id: 'c', nom: 'Pencher', min: -1, max: 1, pas: .1, valeur: .3 }], boutons: [], etat: {},
+  dessine(e, r, P) { const a = r.t * Math.PI / 180, C = Math.cos(a), S = Math.sin(a), u = 30, m = (x, y) => { const X = x * r.e + y * r.c, Y = y; return [(X * C - Y * S) * u, -(X * S + Y * C) * u]; }; let s = socle(P, -100, -72, 200, 144); const g = (p, q) => { const A = m(...p), B = m(...q); return trait(P, [...A, .4], [...B, .4], 'mid'); }; for (let i = -1; i <= 1; i++) s += g([i, -1], [i, 1]) + g([-1, i], [1, i]); const q = [[0, 0], [1, 0], [1, 1], [0, 1]].map(p => [...m(...p), .8]); s += couleur('jaune', plaque(P, q, 3)); return s + couleur('bleu', tige(P, [0, 0, 2], [...m(1, 0), 2])) + couleur('rouge', tige(P, [0, 0, 2], [...m(0, 1), 2])) + cylindre(P, 0, 0, 0, 3, 5); },
+  lecture(e, r) { const a = r.t * Math.PI / 180, C = Math.cos(a), S = Math.sin(a), M = [r.e * C, r.c * C - S, r.e * S, r.c * S + C].map(v => nombre(Math.abs(v) < .005 ? 0 : v, 2)); return 'Matrice : **' + M[0] + ' ; ' + M[1] + '** sur la première ligne, **' + M[2] + ' ; ' + M[3] + '** sur la seconde. Surface multipliée par ' + nombre(r.e, 1) + (r.e < .05 ? ' : tout est écrasé, on ne peut plus revenir.' : '.'); }
+};

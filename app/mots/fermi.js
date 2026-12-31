@@ -1,0 +1,10 @@
+/* Cent milliards d'étoiles, une chance minuscule, et le compte de ceux qu'on devrait voir. */
+const nb = n => n >= 1e9 ? nombre(n / 1e9, 0) + ' milliards' : n >= 1e6 ? nombre(n / 1e6, 0) + (n >= 2e6 ? ' millions' : ' million') : String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ' ');
+machine = {
+  titre: 'Mais où sont-ils tous ?',
+  explication: 'Notre galaxie compte au moins cent milliards d\'étoiles. Règle la chance qu\'une étoile abrite une civilisation, puis la vitesse de leurs vaisseaux. Bleu : l\'âge de la galaxie. Rouge : le temps pour la traverser.',
+  cadrage: { points: [[-112, -62, -15], [112, -62, -15], [-112, 62, -15], [112, 62, -15], [84, 0, 84]], azimut: 56, elevation: 36, hauteur: 310 },
+  reglages: [{ id: 'c', nom: 'Une étoile sur 10 puissance…', min: 3, max: 12, pas: 1, valeur: 7 }, { id: 'v', nom: 'Vitesse (% de la lumière)', min: 1, max: 50, pas: 1, valeur: 1 }], boutons: [], etat: {},
+  dessine(e, r, P) { const N = 10 ** (11 - r.c), l = [], k = N < 1 ? 0 : Math.min(60, Math.round(6 * Math.log10(N) + 1)); for (let i = 0; i < 60; i++) { const a = i * 2.4, R = 5 + 7.2 * Math.sqrt(i), x = -40 + R * Math.cos(a) * 1.05, y = R * Math.sin(a), on = (i * 23 + 7) % 60 < k; l.push({ x, y, svg: on ? couleur('jaune', cylindre(P, x, y, 0, 3.4, 12)) : cylindre(P, x, y, 0, 2.6, 2) }); } const T = 1e5 / (r.v / 100); l.push({ x: 62, y: -10, svg: couleur('bleu', cylindre(P, 62, -10, 0, 12, 82)) }, { x: 92, y: 14, svg: couleur('rouge', cylindre(P, 92, 14, 0, 12, Math.max(.6, T / 1e10 * 82))) }); return socle(P, -112, -62, 224, 124) + range(P, l); },
+  lecture(e, r) { const N = 10 ** (11 - r.c), T = 1e5 / (r.v / 100); return (N >= 1 ? '**' + nb(N) + (N >= 1e6 ? ' de civilisations' : N > 1 ? ' civilisations' : ' civilisation') + '** dans la galaxie' : '**Personne**, sans doute même pas nous') + '. Pour la traverser : ' + nb(T) + (T >= 1e6 ? ' d\'années' : ' ans') + ', alors que la galaxie en a 10 milliards. ' + (N > 10 ? 'Elles ont eu ' + (r.v > 1 ? 'des milliers de' : 'mille') + ' fois le temps de venir. **Alors ?**' : N >= 1 ? 'À ce niveau, le silence devient normal.' : 'Il faudrait expliquer pourquoi on est là.'); }
+};

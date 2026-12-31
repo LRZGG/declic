@@ -1,0 +1,10 @@
+/* Une piste parfaite. Il manque ce qui ne se voit pas. */
+machine = {
+  titre: 'La piste est parfaite',
+  explication: 'Une piste au milieu de l\'île. Ajoute la tour de contrôle et les feux, copiés à la perfection, en jaune. Attends l\'avion. Puis ajoute ce que personne n\'a pensé à copier, parce que ça ne se voit pas d\'ici.',
+  cadrage: { points: [[-114, -58, -15], [114, -58, -15], [-114, 58, -15], [114, 58, -15], [70, -40, 60]], azimut: 56, elevation: 38, hauteur: 300 },
+  reglages: [], boutons: [{ id: 't', nom: 'La tour' }, { id: 'f', nom: 'Les feux' }, { id: 'p', nom: 'Un pays derrière' }], etat: { t: 1, f: 1, p: 0 },
+  appuie(id, e) { e[id] = 1 - e[id]; },
+  dessine(e, r, P) { const l = []; let s = socle(P, -114, -58, 228, 116) + boite(P, -104, -4, 0, 208, 36, 1.2, 1); for (let i = 0; i < 6; i++) s += boite(P, -92 + i * 34, 12, 1.2, 16, 3, .4, 0); if (e.t) l.push({ x: 62, y: -34, svg: couleur('jaune', boite(P, 54, -42, 0, 16, 16, 34, 1) + boite(P, 49, -47, 34, 26, 26, 12, 2)) }); if (e.f) for (let i = 0; i < 9; i++) { const x = -96 + i * 24; l.push({ x, y: 42, svg: couleur('jaune', cylindre(P, x, 42, 0, 3.4, 9)) }); } if (e.p) for (let i = 0; i < 4; i++) l.push({ x: -90 + i * 22, y: -36, svg: couleur('bleu', boite(P, -98 + i * 22, -46, 0, 17, 20, 14 + (i * 7 % 3) * 9, 1)) }); if (e.p) l.push({ x: 0, y: 14, svg: couleur('rouge', boite(P, -34, 9, 3, 62, 10, 10, 5) + boite(P, -10, -16, 6, 15, 60, 3, 2) + boite(P, -34, 11, 13, 11, 5, 12, 1)) }); return s + range(P, l); },
+  lecture(e) { return e.p ? (e.t && e.f ? '**L\'avion se pose.** Des usines, du carburant, des pilotes, une raison de venir : voilà ce qui manquait.' : '**L\'avion se pose quand même**, un peu de travers. L\'essentiel n\'était pas la tour.') : e.t && e.f ? 'La tour, les feux, tout y est. **Aucun avion.** On vérifie l\'alignement des feux.' : e.t || e.f ? 'Il manque quelque chose. « Sûrement les ' + (e.t ? 'feux' : 'tours') + ' », dit-on. **Aucun avion.**' : 'Une bande de terre. **Aucun avion.**'; }
+};

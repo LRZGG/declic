@@ -1,0 +1,10 @@
+/* Il croit avancer tout droit. Un degré d'erreur par mètre, et la route se courbe. */
+function route(r) { const p = [[-100, 0]]; let a = 0; for (let i = 1; i <= 50; i++) { a += r.e / 100 * 4 * Math.PI / 180 * 1.6; if (r.c && i % Math.round(50 / (r.c + 1)) === 0) { a = 0; p.push([-100 + i * 4, 0]); continue; } const q = p[p.length - 1]; p.push([q[0] + 4 * Math.cos(a), q[1] + 4 * Math.sin(a)]); } return p; }
+machine = {
+  titre: 'Presque droit, et pourtant',
+  explication: 'Le robot veut suivre le pointillé. Il compte ses tours de roue, avec une erreur minuscule à chaque pas. En rouge, son vrai trajet. Monte l\'erreur, puis laisse-le regarder un repère de temps en temps.',
+  cadrage: { points: [[-114, -40, -15], [114, -40, -15], [-114, 74, -15], [114, 74, -15], [0, 0, 20]], azimut: 58, elevation: 44, hauteur: 290 },
+  reglages: [{ id: 'e', nom: 'Erreur par mètre (centièmes de degré)', min: 0, max: 30, pas: 1, valeur: 12 }, { id: 'c', nom: 'Repères sur la route', min: 0, max: 5, pas: 1, valeur: 0 }], boutons: [], etat: {},
+  dessine(e, r, P) { const p = route(r), f = p[50]; let s = socle(P, -114, -40, 228, 114) + rayon(P, [-100, 0, .5], [100, 0, .5]); for (let i = 1; i <= 50; i++) { const a = p[i - 1], b = p[i]; if (Math.abs(b[1] - a[1]) < 8) s += couleur('rouge', tige(P, [a[0], Math.min(70, a[1]), 1], [b[0], Math.min(70, b[1]), 1])); } const l = [{ x: 100, y: 0, svg: couleur('bleu', cylindre(P, 100, 0, 0, 7, 16)) }, { x: f[0], y: f[1], svg: couleur('rouge', boite(P, f[0] - 7, Math.min(66, f[1]) - 6, 0, 14, 12, 12, 2)) }]; if (r.c) for (let i = 1; i <= r.c; i++) { const x = -100 + Math.round(50 / (r.c + 1)) * i * 4; if (x < 96) l.push({ x, y: -20, svg: couleur('jaune', cylindre(P, x, -20, 0, 4, 22)) }); } return s + range(P, l); },
+  lecture(e, r) { const f = route(r)[50], d = Math.hypot(f[0] - 100, f[1]) / 2; return 'Après 100 mètres, il est à **' + nombre(d) + ' m** de l\'endroit où il croit être. ' + (r.e === 0 ? 'Aucune erreur, ça n\'existe pas.' : r.c ? 'Chaque repère efface l\'erreur accumulée.' : d > 10 ? 'Aucun pas n\'était vraiment faux.' : 'Ça va encore. Continue.'); }
+};

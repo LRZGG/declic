@@ -1,0 +1,10 @@
+/* Des dominos. Un seul écart trop grand, et la catastrophe annoncée n'arrive pas. */
+const H = 30;
+machine = {
+  titre: 'Mesure les écarts',
+  explication: '« Si le premier tombe, tout tombera. » Peut-être. Un domino en touche un autre seulement si l\'écart est plus petit que sa hauteur. Agrandis un seul écart, en jaune, et choisis où il se trouve.',
+  cadrage: { points: [[-116, -34, -15], [116, -34, -15], [-116, 34, -15], [116, 34, -15], [0, 0, 44]], azimut: 62, elevation: 30, hauteur: 260 },
+  reglages: [{ id: 'g', nom: 'Le plus grand écart', min: 14, max: 50, pas: 1, valeur: 38 }, { id: 'k', nom: 'Après quel domino', min: 1, max: 8, pas: 1, valeur: 4 }], boutons: [], etat: {},
+  dessine(e, r, P) { const X = []; let x = -104; for (let i = 0; i < 9; i++) { X.push(x); x += i + 1 === r.k ? r.g : 19; } const stop = r.g > H ? r.k : 9; let s = socle(P, -116, -34, 232, 68); if (r.k < 9) s += couleur('jaune', boite(P, X[r.k - 1] + 3, 20, 0, Math.max(2, r.g - 3), 6, 2, 1)); for (let i = 0; i < 9; i++) { const c = i < stop ? 'rouge' : 'bleu'; if (i < stop) { const d = i + 1 < 9 && i + 1 < stop ? X[i + 1] - X[i] : 99, a = d > H ? 1.36 : Math.asin(Math.min(.97, (d - 3) / H)), S = Math.sin(a), C = Math.cos(a), o = [X[i], 1 + 4 * S], A = o, B = [o[0] + 4 * C, o[1] - 4 * S], D = [B[0] + H * S, B[1] + H * C], E = [A[0] + H * S, A[1] + H * C], f = (u, v) => plaque(P, [[u[0], -14, u[1]], [v[0], -14, v[1]], [v[0], 14, v[1]], [u[0], 14, u[1]]], 3); s += couleur(c, f(B, D) + f(A, E) + f(E, D) + plaque(P, [[A[0], 14, A[1]], [B[0], 14, B[1]], [D[0], 14, D[1]], [E[0], 14, E[1]]], 1)); } else s += couleur(c, boite(P, X[i], -14, 0, 4, 28, H, .5)); } return s; },
+  lecture(e, r) { return r.g > H ? '**' + r.k + (r.k > 1 ? ' dominos tombent' : ' domino tombe') + ', et ça s\'arrête.** Écart de ' + r.g + ', pour des dominos de ' + H + '. Toute la phrase dépendait de ce maillon.' : '**Tout tombe.** Aucun écart ne dépasse ' + H + '. Là, la pente glisse pour de vrai, et il a eu raison de le montrer.'; }
+};

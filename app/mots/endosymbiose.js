@@ -1,0 +1,9 @@
+/* Une bactérie avalée, qui reste. Son autonomie fond, l'énergie commune monte. */
+machine = {
+  titre: 'L\'invité qui n\'est jamais reparti',
+  explication: 'Une grande cellule, et une petite bactérie en rouge. Avance dans le temps : elle est avalée, et pas digérée. Bleu : l\'énergie de la grande cellule. Jaune : ce que la petite sait encore faire toute seule. Hauteurs inventées, histoire réelle.',
+  cadrage: { points: [[-110, -62, -15], [110, -62, -15], [-110, 62, -15], [110, 62, -15], [86, 0, 92]], azimut: 54, elevation: 38, hauteur: 310 },
+  reglages: [{ id: 't', nom: 'Le temps passe', min: 0, max: 100, pas: 2, valeur: 60 }], boutons: [], etat: {},
+  dessine(e, r, P) { const t = r.t, X = -52, x = t < 30 ? 34 - t * 2.4 : X + 14, k = Math.max(0, t - 30) / 70, n = 1 + Math.round(k * 4), en = 14 + k * 74, au = 88 - k * 80; let s = socle(P, -110, -62, 220, 124) + cylindre(P, X, 0, 0, 48, 5) + cylindre(P, X - 14, -12, 5, 13, 7); const l = []; if (t < 30) l.push({ x, y: 10, svg: couleur('rouge', boite(P, x - 10, 5, 5, 20, 11, 9, 5)) }); else for (let i = 0; i < n; i++) { const a = i * 2.2 + .4, px = X + 27 * Math.cos(a), py = 25 * Math.sin(a); l.push({ x: px, y: py, svg: couleur('rouge', boite(P, px - 8, py - 5, 5, 16, 10, 8, 4)) }); } l.push({ x: 58, y: -20, svg: couleur('bleu', cylindre(P, 58, -20, 0, 11, en)) }, { x: 88, y: 14, svg: couleur('jaune', cylindre(P, 88, 14, 0, 11, au)) }); return s + range(P, l); },
+  lecture(e, r) { const t = r.t; return t < 30 ? 'La grande s\'approche. **D\'habitude, c\'est un repas.**' : t < 50 ? 'Avalée, pas digérée. Chacune y gagne un peu, et pourrait encore partir.' : t < 85 ? 'La petite se multiplie dedans, et donne ses gènes à la grande. **Elle ne sait presque plus vivre seule.**' : '**Une seule cellule.** La petite s\'appelle maintenant mitochondrie, et tu en as dans presque tout le corps.'; }
+};

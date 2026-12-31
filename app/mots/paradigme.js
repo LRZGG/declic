@@ -1,0 +1,10 @@
+/* Les faits s'accumulent. Le cadre ne tombe que s'il y en a un autre. */
+machine = {
+  titre: 'On ne quitte pas une maison pour rien',
+  explication: 'Les quatre murs bleus sont le cadre du moment. Dedans, les faits qu\'il explique. Dehors, en rouge, ceux qu\'il n\'explique pas. Ajoute des anomalies : rien ne bouge. Puis propose un autre cadre. Seuil inventé.',
+  cadrage: { points: [[-112, -62, -15], [112, -62, -15], [-112, 62, -15], [112, 62, -15], [0, -40, 34]], azimut: 56, elevation: 40, hauteur: 290 },
+  reglages: [{ id: 'a', nom: 'Anomalies', min: 0, max: 16, pas: 1, valeur: 12 }], boutons: [{ id: 'n', nom: 'Proposer un autre cadre' }], etat: { n: 0 },
+  appuie(id, e) { e.n = 1 - e.n; },
+  dessine(e, r, P) { const bas = e.n && r.a >= 8, l = [], mur = (x0, y0, x1, y1, c, z) => { const M = [[x0, y0, x1 - x0, 5], [x0, y1 - 5, x1 - x0, 5], [x0, y0 + 5, 5, y1 - y0 - 10], [x1 - 5, y0 + 5, 5, y1 - y0 - 10]]; for (const [x, y, w, d] of M) l.push({ x: x + w / 2, y: y + d / 2, svg: couleur(c, boite(P, x, y, 0, w, d, z, 1)) }); }; bas ? mur(-104, -56, 104, 56, 'jaune', 14) : mur(-104, -42, 6, 42, 'bleu', 24); for (let i = 0; i < 12; i++) l.push({ x: -84 + (i % 4) * 22, y: -24 + Math.floor(i / 4) * 24, svg: cylindre(P, -84 + (i % 4) * 22, -24 + Math.floor(i / 4) * 24, 0, 5, 10) }); for (let i = 0; i < r.a; i++) { const x = 28 + (i % 4) * 20, y = -36 + Math.floor(i / 4) * 24; l.push({ x, y, svg: bas ? cylindre(P, x, y, 0, 5, 10) : couleur('rouge', cylindre(P, x, y, 0, 5, 14)) }); } return socle(P, -112, -62, 224, 124) + range(P, l); },
+  lecture(e, r) { const a = r.a + (r.a > 1 ? ' anomalies' : ' anomalie'); return e.n ? (r.a >= 8 ? '**Bascule.** Le nouveau cadre explique les anciens faits et les ' + a + '. Tout le monde dira que c\'était évident.' : 'Un autre cadre est prêt, mais **' + a + '**, c\'est trop peu. On hausse les épaules.') : r.a === 0 ? 'Tout rentre dans le cadre. On ne le voit même plus.' : '**' + a + '**, et personne ne bouge. ' + (r.a >= 8 ? 'Où aller ? Il n\'y a pas d\'autre maison.' : '« Sûrement une erreur de mesure. »'); }
+};

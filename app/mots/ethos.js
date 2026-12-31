@@ -1,0 +1,10 @@
+/* Un tabouret à trois pieds. Le siège penche vers le plus court. */
+const Q = [[-46, -26], [46, -26], [0, 34]], K = ['e', 'p', 'l'], C = ['bleu', 'rouge', 'jaune'];
+machine = {
+  titre: 'Le tabouret à trois pieds',
+  explication: 'Bleu : ethos, la confiance qu\'on te fait. Rouge : pathos, ce que tu fais ressentir. Jaune : logos, tes preuves. Raccourcis un pied et regarde le siège. Un discours tient par son pied le plus faible, pas par le plus beau.',
+  cadrage: { points: [[-84, -58, -15], [84, -58, -15], [-84, 60, -15], [84, 60, -15], [0, 0, 92]], azimut: 56, elevation: 26, hauteur: 310 },
+  reglages: [{ id: 'e', nom: 'Ethos : qui parle', min: 0, max: 10, pas: 1, valeur: 7 }, { id: 'p', nom: 'Pathos : ce qu\'on ressent', min: 0, max: 10, pas: 1, valeur: 2 }, { id: 'l', nom: 'Logos : les preuves', min: 0, max: 10, pas: 1, valeur: 9 }], boutons: [], etat: {},
+  dessine(e, r, P) { const h = K.map(k => 14 + r[k] * 6), z = (x, y) => { const c = h[2], b = (h[1] - h[0]) / 92, m = (h[0] + h[1]) / 2; return m + b * x + (c - m) * (y + 26) / 60; }; let s = socle(P, -84, -58, 168, 118); s += range(P, Q.map((q, i) => ({ x: q[0], y: q[1], svg: couleur(C[i], cylindre(P, q[0], q[1], 0, 7, h[i])) }))); const c = [[-62, -40], [62, -40], [62, 48], [-62, 48]].map(([x, y]) => [x, y, Math.max(2, Math.min(118, z(x, y) + 1.5))]); return s + plaque(P, c, 0) + plaque(P, [c[3], c[2], [c[2][0], c[2][1], c[2][2] + 4], [c[3][0], c[3][1], c[3][2] + 4]], 2) + plaque(P, c.map(q => [q[0], q[1], q[2] + 4]), 1); },
+  lecture(e, r) { const v = K.map(k => r[k]), m = Math.min(...v), M = Math.max(...v), i = v.indexOf(m), n = ['ethos', 'pathos', 'logos'][i]; return M - m <= 2 ? (m >= 6 ? '**Ça tient droit.** On te croit, on te suit, et tu as raison.' : 'Droit, mais bas. **Rien ne manque, tout est faible.**') : 'Le siège penche côté **' + n + '**. ' + ['Tu as peut-être raison, mais qui es-tu ?', 'C\'est vrai, c\'est prouvé, et tout le monde regarde son téléphone.', 'On t\'adore. Demain matin, on se demandera pourquoi.'][i]; }
+};
