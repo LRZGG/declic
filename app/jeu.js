@@ -6,7 +6,7 @@ const FAM = ['Idées', 'Société', 'Esprit et vie', 'Sciences', 'Machines', 'Co
 /* une seule échelle partout : le modèle de Dreyfus, plus Maître */
 const RANGS = ['Novice', 'Débutant avancé', 'Compétent', 'Performant', 'Expert', 'Maître'];
 /* les points : ce qui fait vraiment apprendre rapporte le plus */
-const PTS = { lu: 2, carte: 1, juste: 2, maquette: 1, appris: 10, x: { juste: 15, presque: 8, faux: 4, fait: 4 }, quete: 10, trois: 30, bossQ: 5, boss: 100, maitre: 300 };
+const PTS = { lu: 2, carte: 1, juste: 2, maquette: 1, appris: 10, x: { juste: 15, presque: 8, faux: 4, fait: 4 }, quete: 10, trois: 30, pont: 5, reprise: 2, bossQ: 5, boss: 100, maitre: 300 };
 const PARI = [null, { n: 'Plutôt sûr', g: 3, p: 1 }, { n: 'Certain', g: 6, p: 4 }];
 const COMBO = [[10, 4], [6, 3], [3, 2]], fois = n => (COMBO.find(c => n >= c[0]) || [0, 1])[1];
 /* le niveau monte sans fin : 20 points pour le 2, 60 pour le 3, 120 pour le 4, puis 20 de plus à chaque marche */
@@ -18,7 +18,7 @@ const GLOBAL = [0, 10, 40, 100];
 function calcul(o) {
   const J = o.jours, P = new Map(), actif = new Set(), plus = (d, v) => { if (d) { P.set(d, (P.get(d) || 0) + v); actif.add(d); } }, vu = new Map(), pari = { n1: 0, b1: 0, n2: 0, b2: 0, net: 0 };
   let cartes = 0, justes = 0, notees = 0, sansFaute = 0, maquettes = 0, maxJour = 0, combo = 0, quetes = 0;
-  for (const [d, m] of J) { let r = 0, b = 0, p = 0; for (const [id, x] of m) { p += (x.l ? PTS.lu : 0) + (x.r || 0) * PTS.carte + (x.b || 0) * PTS.juste + (x.m ? PTS.maquette : 0) + (x.x ? PTS.x[x.x] || 4 : 0) + (x.p || 0) + (x.z || 0); r += x.r || 0; b += x.b || 0; if (x.m) maquettes++; if (/^_q\d/.test(id)) quetes++; combo = Math.max(combo, x.c || 0); if (x.r) vu.set(id, (vu.get(id) || 0) + x.r); pari.n1 += x.n1 || 0; pari.b1 += x.b1 || 0; pari.n2 += x.n2 || 0; pari.b2 += x.b2 || 0; pari.net += x.p || 0; } if (m.size) plus(d, p); cartes += r; notees += r; justes += b; if (r >= 10 && r === b) sansFaute++; }
+  for (const [d, m] of J) { let r = 0, b = 0, p = 0; for (const [id, x] of m) { p += (x.l ? PTS.lu : 0) + ((x.r || 0) - (x.sr || 0)) * PTS.carte + (x.b || 0) * PTS.juste + (x.m ? PTS.maquette : 0) + (x.x ? PTS.x[x.x] || 4 : 0) + (x.p || 0) + (x.z || 0); r += x.r || 0; b += x.b || 0; if (x.m) maquettes++; if (/^_q\d/.test(id)) quetes++; combo = Math.max(combo, x.c || 0); if (x.r) vu.set(id, (vu.get(id) || 0) + x.r); pari.n1 += x.n1 || 0; pari.b1 += x.b1 || 0; pari.n2 += x.n2 || 0; pari.b2 += x.b2 || 0; pari.net += x.p || 0; } if (m.size) plus(d, p); cartes += r; notees += r; justes += b; if (r >= 10 && r === b) sansFaute++; }
   for (const a of o.appris) plus(a.d, PTS.appris);
   /* ce qui a été fait avant le journal compte aussi */
   const av = new Map(); for (const c of o.cartes) { const id = c.mo || c.p || '_n'; if (c.n) { const reste = Math.max(0, c.n - Math.max(0, (vu.get(id) || 0) - (av.get(id) || 0))); av.set(id, (av.get(id) || 0) + c.n); if (reste) { plus(c.last, reste * 2); cartes += reste; } } }
@@ -36,7 +36,12 @@ function calcul(o) {
   const N = o.notions.filter(x => x.s > 1), n = N.length, su = new Set(N.map(x => x.id)), dom = new Map(N.map(x => [x.id, x.dom])), ex = N.filter(x => x.s > 3).length, so = N.filter(x => x.so).length, V = [...D.values()], experts = V.filter(z => z.r > 3).length, maitres = V.filter(z => z.r > 4).length, domN = V.filter(z => z.n).length, dirs = new Set(N.map(x => RANGES.findIndex(l => l.includes(x.dom))));
   let ponts = 0; for (const x of N) for (const y of x.l) if (su.has(y) && dom.get(y) !== x.dom) ponts++; ponts = Math.round(ponts / 2);
   let r = 0; GLOBAL.forEach((v, i) => { if (n >= v) r = i; }); if (experts >= 5) r = 4; if (maitres >= 5) r = 5; const vers = r < 3 ? `${GLOBAL[r + 1] - n} notion${GLOBAL[r + 1] - n > 1 ? 's' : ''} pour ${RANGS[r + 1]}` : r === 3 ? `${5 - experts} boss pour Expert` : r === 4 ? `${5 - maitres} boss finaux pour Maître` : 'Tout en haut. Le niveau, lui, continue.';
+  const trajets = [...J.values()].map(m => m.get('_pont')?.jeu || '');
+  const parfaits = trajets.filter(t => t === 'JJJ').length;
+  const retours = trajets.filter(t => t.includes('R')).length;
   const paris = pari.n1 + pari.n2, bons = pari.b1 + pari.b2, B = [
+    ['traversee', 'Sur les rails', 'Réussis les trois questions du pont du premier coup.', parfaits, 1],
+    ['rebond', 'Rebond', 'Rattrape une erreur sur trois ponts différents.', retours, 3],
     ['cube', 'Premier cube', 'Apprends une notion.', n, 1], ['mots', 'Avec tes mots', 'Explique une notion juste, sans relire.', ex, 1], ['pont', 'Premier pont', 'Apprends deux notions reliées, de deux domaines.', ponts, 1], ['six', 'Six directions', 'Un cube dans chaque direction.', dirs.size, 6],
     ['semaine', 'Une semaine', 'Sept jours de suite.', record, 7], ['combo', 'En feu', 'Un combo de dix.', combo, 10], ['flair', 'Du flair', 'Gagne dix paris.', bons, 10], ['sans', 'Sans faute', 'Dix cartes dans la journée, toutes justes.', sansFaute, 1],
     ['boss', 'Premier boss', 'Deviens Expert d\'un domaine.', experts, 1], ['quetes', 'Vingt quêtes', 'Finis vingt quêtes.', quetes, 20], ['prof', 'Bon prof', 'Dix notions expliquées juste.', ex, 10], ['cent', 'Cent cartes', 'Révise cent cartes.', cartes, 100],

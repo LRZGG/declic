@@ -1,0 +1,111 @@
+/* Séance. Le dessin reste manipulable et la longueur se choisit près du bouton. */
+main:has(.depart){padding-top:14px;gap:14px}
+.depart{display:grid;gap:10px}
+.depart .jeu{gap:4px}
+.depart .ch{height:clamp(178px,26vh,238px);min-height:0}
+.depart .scn .lien{top:-3px}
+.depart .entree{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px}
+.depart .sco{display:grid;gap:0;justify-items:start;line-height:1.15}
+.depart .sco .mute{font-size:14px}
+.depart .odo.big{font-size:clamp(38px,12vw,56px)}
+.depart .nvx{gap:5px;font-size:14px;line-height:1.2}
+.depart .nvx .mute{font-size:14px}
+.depart .nvx>div:first-child{flex-wrap:wrap;gap:3px 8px}
+.depart .nvx b{font-size:18px}
+.depart .nvb{height:9px}
+.depart .trois{background:var(--soft);border-radius:12px;padding:10px 0;gap:0}
+.depart .trois div{text-align:center;align-content:start;gap:2px;font-size:13px;padding:0 3px}
+.depart .trois div+div{border-left:1px solid var(--tr-lo)}
+.depart .trois b{font-size:22px}
+.depart .formats{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.formats .chx{flex:1;max-width:65%;grid-auto-flow:column;grid-auto-columns:1fr;grid-template-columns:none}
+.formats .chx button{min-height:44px;font-weight:700}
+.depart .go{min-height:50px}
+button.depart-pont{display:grid;grid-template-columns:minmax(0,1fr) 39%;text-align:left;
+  gap:4px;align-items:center;padding:13px 10px 13px 15px;position:relative;
+  border:1.5px solid var(--tr-mid);background:var(--plq);border-radius:15px;overflow:hidden}
+.depart-pont>span{display:grid;gap:3px}
+.depart-pont b{font:700 21px/1.1 "Familjen Grotesk",system-ui,sans-serif;letter-spacing:-.01em}
+.depart-pont small,.kicker{color:var(--encre);font-weight:700;font-size:14px}
+.depart-pont .mute{font-weight:400;font-size:14px}
+.depart-pont .viaduc{transform:scale(1.09);transform-origin:center}
+@media(max-width:355px){
+  .depart .nvx>div:first-child{display:grid}
+  .depart .nvx b{font-size:16px}
+  .depart .trois div{font-size:12px}
+  .depart .ch{height:175px}
+  .depart-pont b{font-size:19px}
+  .depart .odo.big{font-size:34px}
+}
+.viaduc{display:block;width:100%;height:auto;overflow:visible;--acier:var(--tr-hi);--or:#edba42}
+.viaduc path,.viaduc circle{stroke-linejoin:round;stroke-linecap:round}
+.viaduc .fond{fill:var(--soft)}.viaduc .vallon{fill:var(--c2)}
+.viaduc .berge,.viaduc .pile-pont{fill:var(--pap);stroke:var(--acier);stroke-width:1.5}
+.viaduc .eau,.viaduc .vapeur{fill:none;stroke:var(--tr-mid);stroke-width:1.6}
+.viaduc .rail,.viaduc .poutre{stroke:var(--acier);stroke-width:2;fill:none}
+.viaduc .travee{--acier:var(--tr-hi)}
+.viaduc .travee.bleu{--acier:var(--encre)}.viaduc .travee.or{--acier:light-dark(#a56100,#ffce62)}
+.viaduc .travee.vide{--acier:var(--tr-mid);stroke-dasharray:3 4}
+.viaduc .travee.vide .plancher{fill:var(--bg);stroke:var(--acier)}
+.viaduc .plancher{fill:var(--acier)}.viaduc .rivet{fill:var(--bg)}
+.viaduc .cabine,.viaduc .drapeau{fill:var(--or);stroke:#674709;stroke-width:1.5}
+.viaduc .vitre,.viaduc .axe{fill:white}
+.viaduc .roue,.viaduc .chassis{fill:#151933;stroke:var(--tr-hi);stroke-width:1}
+.viaduc .avance{animation:traverse .68s .15s cubic-bezier(.3,0,.2,1) both}
+.viaduc .pose{animation:assemble .32s ease-out both}
+@keyframes traverse{from{transform:translateX(-78px)}}
+@keyframes assemble{from{transform:translateY(-13px);opacity:.2}}
+main:has(.trajet),main:has(.resultats){gap:14px;padding-top:16px}
+.trajet{display:grid;gap:6px}
+.trajet h1{font-size:26px}
+.trajet .viaduc{max-width:405px;margin:auto}
+.trajet .tete{font-size:15px}
+.trajet .tete b{color:var(--encre)}
+.trajet .lien,.retour-jeu{text-decoration:none}
+.etapes{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.etapes .ligne{display:flex;gap:5px}
+.ligne i{display:block;height:8px;width:20px;border-radius:5px;background:var(--tr-lo)}
+.ligne .J{background:var(--encre)}.ligne .R{background:#e6b341}.ligne .F,.ligne .E{background:var(--marge)}
+main .questions button{min-height:51px;overflow-wrap:anywhere}
+.question-pont{font:700 21px/1.25 "Familjen Grotesk",system-ui,sans-serif}
+.retour-jeu,.reponse-pont{background:var(--soft);border-radius:13px;padding:15px;display:grid;gap:7px}
+.reponse-pont .juste{color:var(--ok)}
+.reponse-pont h2{font-size:21px}
+.reponse-pont p{line-height:1.42}
+.liste-pont .not{grid-template-columns:auto minmax(0,1fr) auto}
+.liste-pont .not b{overflow-wrap:anywhere}
+.resultats{display:grid;gap:10px}
+.resultats .sta b{color:var(--encre)}
+.resultats h1{font-size:30px}
+.resultats .gain{color:var(--encre);font:700 24px/1.1 "Familjen Grotesk",system-ui,sans-serif}
+.resultats .gain .odo{font-size:54px}
+.tour{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tour>span{font-size:15px;color:var(--mute)}
+.tour .encore{color:var(--encre);font-weight:700}
+main:has(.tour){gap:12px;padding-top:15px}
+@media (prefers-reduced-motion:reduce){.viaduc *{animation:none!important}}
+#avancePont{scroll-margin-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.paliers{display:flex;gap:4px}
+.paliers i{flex:1;background:var(--soft);border-radius:8px;overflow:hidden}
+.paliers b{display:block;height:6px;background:var(--b0)}
+.resultats .tete{flex-wrap:wrap}
+.resultats .tete .mute{white-space:nowrap}
+.resultats .entree{display:grid;grid-template-columns:1fr;gap:4px}
+.resultats .sco .big{font-size:38px}
+@media (max-width:355px){
+  main:has(.depart),main:has(.trajet){padding-top:8px;gap:9px}
+  .depart{gap:7px}
+  .trajet .viaduc{max-width:208px}
+  .trajet h1{font-size:22px}
+  .trajet .tete{gap:4px;font-size:14px}
+  .trajet .lien{font-size:15px}
+  .question-pont{font-size:19px}
+  .questions{gap:7px}
+  main .questions button{font-size:16px;padding:9px 12px;min-height:47px}
+  .resultats .sta div{padding:9px 3px 9px 7px}
+  .resultats .sta span{font-size:13px}
+}
+button.pret-boss{padding:10px 12px;border:1px solid var(--tr-mid);background:var(--plq)}
+.pret-boss svg{display:block;width:40px;height:40px;stroke:light-dark(#7a5a00,#3a2b00);stroke-width:1.5}
+.pret-boss .h{fill:#fff0ac}.pret-boss .g{fill:#efc23c}.pret-boss .d{fill:#c79d25}
+.retour-jeu,.resultats,.question-pont{overflow-wrap:anywhere}

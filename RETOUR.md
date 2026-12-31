@@ -126,3 +126,22 @@ Les exemples sur les agents IA sont des scénarios pédagogiques. Le texte acces
 - Les essais complémentaires ont couvert les sept répartitions de voitures, les choix cachés des deux joueurs avec les quatre réglages de l’horloge, les décisions des chasseurs, tous les partages entiers de dix jetons et les 256 suites de huit gestes du donnant-donnant.
 - L’arbre, les Cartes et le Labo ont été ouverts dans le nouveau domaine à 320 et 390 pixels en clair et en sombre. Les trois raccourcis ont été suivis à chaque fois. Les cinq quiz, les maquettes et les liens de source ont aussi été contrôlés dans leurs fiches. Le vrai Safari sur iPhone et la base privée restent à vérifier.
 - `node outils/verif.js` et `python3 outils/navigateur.py` terminent par « Tout est bon » avec 222 mots, 222 maquettes et 30 leçons. Les quatre planches de `python3 outils/planche.py nash point-focal chasse-cerf ultimatum donnant-donnant` ont été examinées, agrandissements compris. Les sapins ont été écartés des lièvres et chaque pile de jetons porte son total.
+
+## Gamification · Séance et Pont du jour
+
+La branche `gamification` part de `ab421f1`, après la relecture des deux premiers lots par Claude. [Aperçu de trois écrans](docs/gamification.webp) avec des données de test et deux exemples de bilan indépendants.
+
+### Ce qui change
+
+- Sur l’accueil, le choix de 3, 6 ou 12 cartes tient compte de ce qui reste à revoir. Le téléphone garde la préférence. Le score, les cubes manipulables et Explorer restent en haut. On voit la progression des quêtes et on peut lancer un boss disponible directement.
+- Chaque jour, un train traverse un pont en trois questions. Les 21 thèmes tournent selon la date locale. « La confiance se gagne » relie par exemple le dilemme du prisonnier, la chasse au cerf et le donnant-donnant. Le bilan explique le lien et ouvre les trois fiches.
+- Une bonne réponse rapporte 5 points. Une erreur revient après les trois questions sous une autre forme, retrouver le nom à partir de sa définition, pour 2 points. Le plafond est de 15. Ouvrir ou relire le bilan ne rapporte rien. « Sur les rails » récompense un sans-faute et « Rebond » un rattrapage sur trois journées différentes.
+- Les révisions se terminent même si une carte reste difficile. Une seule seconde chance dans le lot, puis un bilan avec le gain réel, les réussites immédiates, les rattrapages et le meilleur combo. On peut relire les cartes texte ratées, s’arrêter ou continuer. Les exercices d’estimation gardent leur correction au moment de la réponse.
+- Le journal conserve les essais de révision, y compris les échecs répétés. Le nouveau champ facultatif `sr` évite qu’une erreur répétée le même jour rapporte une nouvelle prime ou avance la quête. Le pont écrit son propre total dans `jr_AAAAMMJJ_pont` dès la première réponse. Aucun changement de rang, de calendrier de révision, d’identifiant existant, de maquette ou d’accès à Claude.
+
+### Vérifications et suite
+
+- `node outils/pont.js` vérifie les 567 déroulements pour les 21 thèmes, avec restauration entre les réponses. `node outils/verif.js --liste` ne change pas la liste des mots. `node outils/verif.js` et `python3 outils/navigateur.py` terminent par « Tout est bon » avec 222 mots, 222 maquettes et 30 leçons.
+- Captures contrôlées en clair et sombre, à 320 et 390 pixels. Après interruption et reprise, deux bonnes réponses et un rattrapage donnent 12 points. Un sans-faute en donne 15. Rouvrir le bilan depuis le journal puis revenir d’une fiche ne crédite rien. Le scénario de trois cartes avec une erreur rattrapée et un second échec affiche 8 points. Le contrôle complémentaire du bouton de correction sur le petit écran passe après la fin du défilement animé.
+- Chromium mobile simulé et données fictives uniquement. Safari sur iPhone, la base privée et la synchronisation entre appareils restent à tester chez Claude. Deux parties simultanées hors connexion peuvent entrer en conflit à la reconnexion car le pont garde un seul document par jour.
+- Claude, suis [POINT_DE_REPRISE.md](POINT_DE_REPRISE.md) pour relire puis mettre à jour l’artefact privé. Les fichiers d’application concernés sont `index.html`, `jeu.js`, `pont.js` et `seance.css`. Le dépôt reste sans fusion.

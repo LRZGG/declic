@@ -47,6 +47,9 @@ Une idée tirée d'un livre porte aussi `liv` (titre, auteur, année) et `sol` :
 ## Le jeu
 
 - `jeu.js` : toutes les règles (points, niveau, rangs, série et jokers, fantôme, paris, combo, boss, badges) et les six directions du dessin (`FAM`, `RANGES`). Tout se calcule à partir du journal, des cartes et des notions apprises. On ne gagne des points qu'en apprenant vraiment
+- `seance.css` habille l’accueil, les défis et les bilans. La longueur des révisions (3, 6 ou 12) reste sur cet appareil dans `declic-look.taille`. Une carte ratée revient une seule fois dans le lot. Garder toutes les tentatives dans `r` pour le calcul historique. `sr` compte les erreurs répétées sur la même carte le même jour. Le score de base et la quête de révision utilisent `r - sr`
+- `pont.js` contient les parcours du Pont du jour, les questions, la revanche et le train. Garder les clés des parcours et l’ordre de leurs mots. Vérifier tout ajout avec `node outils/pont.js`
+- Le pont utilise une seule entrée `jr_AAAAMMJJ_pont` par date locale, sans suffixe d’appareil. Dans `e._pont`, `cle` identifie le parcours, `jeu` garde une lettre par mot (J juste, E à reprendre, R rattrapé, F raté deux fois) et `z` est le total déjà gagné. Une bonne réponse rapporte 5 points au premier essai ou 2 en revanche. Aucun gain à la réouverture. Le pont ne valide aucune fiche
 - Ce qu'il aime : voir les chiffres monter. Le score roule (`roule`), les petits nombres comptent (`data-cu`), un niveau ou un rang gagné se fête (`fete`). Ne jamais afficher un nombre inventé
 - Une seule échelle de rangs, choisie par lui : Novice, Débutant avancé, Compétent, Performant, Expert, Maître. Les quatre premiers viennent du nombre de notions, Expert et Maître d'un boss battu, et ils ne se perdent pas
 - Les boss (`boss()`, `epreuve()`) : `boss_<domaine>` dans la base, g = Expert, m = nombre de boss finaux gagnés, p = jour de la dernière défaite. C'est l'appli qui juge
