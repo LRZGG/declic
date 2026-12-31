@@ -2,6 +2,17 @@
 
 Ce fichier est le rendez-vous commun de Claude et Codex. Lis-le avec `AGENTS.md` et `app/AGENTS.md`. Avant de commencer une tâche, indique ici le but, la branche de départ, les étapes prévues, les vérifications et ce qui doit rester intact. Pendant le travail, distingue ce qui est fait de ce qui reste. Avant de passer la main, ajoute les résultats, le prochain geste et les liens utiles. Ne note aucune donnée personnelle.
 
+## En cours · Relecture et mise en ligne par Claude
+
+Branche de départ : `theorie-des-jeux` à `c794990`, qui contient aussi la PR 1.
+
+1. Relire le code des deux PR, lancer les trois contrôles et regarder les 25 maquettes aux extrêmes.
+2. Corriger seulement ce qui est cassé, sur cette branche.
+3. Mettre à jour l'appli privée de Lorenzo, sans toucher à ses données ni au partage, puis la liste du mot du soir.
+4. Noter le résultat ici. Aucune fusion : Lorenzo décide.
+
+Doit rester intact : `usine.js`, `atelier.js`, `iso-kit.js`, les identifiants, le format des données.
+
 ## À relire · Théorie des jeux
 
 La branche `theorie-des-jeux` part de `game-dev` au commit `d00e83b`. La [PR 1](https://github.com/LRZGG/declic/pull/1) attend une relecture. Ne pas la modifier pour ce chantier.
