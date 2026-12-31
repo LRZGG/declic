@@ -8,6 +8,17 @@ Tu reprends une appli d'apprentissage que Lorenzo utilise sur iPhone. Elle a ét
 
 Lis puis complète [POINT_DE_REPRISE.md](POINT_DE_REPRISE.md) avant de modifier le code. Écris le but, la branche, les étapes prévues et les contrôles. Actualise l’avancement et la prochaine action avant de passer la main. Garde le bilan détaillé dans `RETOUR.md`.
 
+## Deux assistants, deux styles
+
+Lorenzo aime les deux et veut les garder. Personne ne refait les maquettes de l'autre sans qu'il le demande.
+
+- **Codex** : un objet réel, détaillé, qu'on reconnaît. La couleur est rare
+- **Claude** : des formes simples et des couleurs franches, pour voir tout de suite où est le problème
+
+Par défaut, chacun prend des mots différents. De temps en temps, un duel : les deux font la maquette du même mot, et Lorenzo compare. Les règles communes restent : la fiche complète, des nombres calculés, une surprise quand on bouge un curseur.
+
+Pour travailler en même temps sans se gêner : chacun sa branche, partie de `main`, et chacun son fichier de fiches. Claude réunit les deux dans l'appli.
+
 ## Ce que c'est
 
 - Une appli web sans framework et sans étape de construction : HTML, CSS, JavaScript, des fichiers à plat

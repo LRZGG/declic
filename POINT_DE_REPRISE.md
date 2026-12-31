@@ -2,6 +2,22 @@
 
 Ce fichier est le rendez-vous commun de Claude et Codex. Lis-le avec `AGENTS.md` et `app/AGENTS.md`. Avant de commencer une tâche, indique ici le but, la branche de départ, les étapes prévues, les vérifications et ce qui doit rester intact. Pendant le travail, distingue ce qui est fait de ce qui reste. Avant de passer la main, ajoute les résultats, le prochain geste et les liens utiles. Ne note aucune donnée personnelle.
 
+## Prochain chantier · Finir la Théorie des jeux à deux
+
+Départ : `main`, une fois la PR 2 fusionnée. Huit mots, avec leur fiche, histoire sourcée, maquette, icône et place.
+
+| Qui | Mots | Branche | Fiches |
+| --- | --- | --- | --- |
+| Codex | Stratégie dominante (`strategie-dominante`), Engagement crédible (`engagement-credible`), Enchères de Vickrey (`vickrey`), Stratégie mixte (`strategie-mixte`) | `theorie-codex` | `app/theorie.js` |
+| Claude | Jeu à somme nulle (`somme-nulle`), Passager clandestin (`passager-clandestin`), Signal coûteux (`signal-couteux`) | `theorie-claude` | `app/theorie-claude.js` |
+| Duel | Jeu de la poule mouillée (`poule-mouillee`) | chacun la sienne | la fiche est écrite par Claude |
+
+Pour le duel, Codex livre seulement sa maquette, dans `app/mots/poule-mouillee-codex.js`. Claude livre la sienne dans `app/mots/poule-mouillee.js`, et un bouton « Claude ou Codex » dans l'appli pour passer de l'une à l'autre.
+
+« Tragédie des communs » existe déjà : `biens-communs`.
+
+État : pas commencé, la fusion attend l'accord de Lorenzo.
+
 ## Fait · Relecture et mise à jour de l'appli par Claude
 
 Les PR 1 et 2 sont relues. Les 25 maquettes passent, sans reprise de dessin. L'appli privée contient maintenant les deux lots. **Aucune PR n'est fusionnée** : Lorenzo décide.
