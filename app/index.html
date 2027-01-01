@@ -531,7 +531,7 @@ function cristal(){const G=partie(),N=notions(),par=new Map(N.map(x=>[x.id,x])),
   <section class="jeu">${entete()}${courbe(G)}<p class="mute">${G.jour>0?`${pl(G.jour,'point')} aujourd'hui. `:''}${phraseSerie(G)}${G.pose?` Joker posé ${quand(G.pose)}.`:''}</p></section>
   <div class="sta">${ST.map(([v,t,u])=>`<div>${v==null?'<b class="mute" style="font-size:17px;line-height:27px">à venir</b>':`<b data-cu="${v}" data-u="${u||''}"></b>`}<span>${t}</span></div>`).join('')}</div>
   <button class="go" id="evolution">Comparer mes progrès</button>
-  <button id="mesRangs">Mes insignes et mes profils</button>
+  <button id="mesRangs">Mes rangs et mes profils</button>
   <div class="plis">${pli('c:rangs','Rangs par domaine',pl([...G.D.values()].filter(z=>z.n).length,'commencé'),`<div class="rgs">${doms.map(d=>{const z=G.D.get(d);return`<div><button data-do="${esc(d)}"><b>${esc(dNom(d))}${z.et?` <span class="eto">★${z.et>1?z.et:''}</span>`:''}</b><span class="${z.r>3?'rgo':'mute'}">${z.nom||'Pas commencé'}</span>${barreaux(z.r)}<span class="mute">${z.vers}</span></button>${z.boss?`<button class="go bos" data-bo="${esc(d)}" ${z.repos?'disabled':''}>${z.repos?'Boss demain':z.boss==='expert'?'Boss':'Boss final'}</button>`:''}</div>`}).join('')}</div><p class="mute">Ouvre un domaine pour voir les critères de promotion, ta forme actuelle et les épreuves.</p>`,1)}
   ${pli('c:badges','Badges',`${G.badges.filter(b=>b.ok).length} sur ${G.badges.length}`,`<div class="bdg">${G.badges.map(b=>`<div class="${b.ok?'ok':''}"><i aria-hidden="true">${cubeB}</i><span><b>${b.nom}</b><span class="mute">${b.dit}</span>${b.ok?'':`<span class="mute">${b.v} sur ${b.but}</span>`}</span></div>`).join('')}</div>`,0)}
   ${pli('c:paris','Tes paris',G.paris?`${G.bons} gagnés sur ${G.paris}`:'Aucun',G.paris?`<div class="stack">${[1,2].map(k=>pa['n'+k]?`<p><b>${JEU.PARI[k].n}</b> : ${pa['b'+k]} fois juste sur ${pa['n'+k]}, soit ${pc(pa['b'+k],pa['n'+k])} %.</p>`:'').join('')}<p class="mute">${pa.n2>=10?pc(pa.b2,pa.n2)>=90?'Quand tu dis certain, tu peux te croire.':'Tu dis certain un peu trop vite. Garde-le pour ce que tu saurais expliquer.':'Au bout de 10 paris « Certain », tu sauras si tu peux te faire confiance.'} Bilan : ${pa.net>0?'+':''}${pl(pa.net,'point')}.</p></div>`:'<p>Pendant une révision, parie avant de retourner la carte. Tu verras si tu sais vraiment quand tu sais.</p>',0)}
@@ -618,12 +618,18 @@ function espace(){
   vue(`<div class="tete"><button class="lien" id="retour">‹ ${V.retour==='cristal'?'Explorer':'Séance'}</button>
     <h1 class="profil-titre">Mon profil</h1><button class="ico" id="te" aria-label="Changer le thème">${sombre()?SOLEIL:LUNE}</button></div>
     ${PROFIL.onglet(onglet)}
-    ${onglet==='graph'?PROFIL.graphe(G,V,donneesGraph(false)):onglet==='guide'?PROFIL.galerie(G,{...V,libelles:Object.fromEntries(domaines.map(([k,t])=>[k,esc(t)]))}):PROFIL.maitrise(G,V,{action,domaines,esc})}`,
+    ${onglet==='graph'?PROFIL.graphe(G,V,donneesGraph(false)):onglet==='guide'?PROFIL.galerie(G,V):onglet==='classes'?PROFIL.profils(G,V,Object.fromEntries(domaines.map(([k,t])=>[k,esc(t)]))):PROFIL.maitrise(G,V,{action,domaines,esc})}`,
     {te:bascule,retour:()=>go(V.retour||'jour'),promotion:faire,consolider:revoir});
-  chaque('onglet',onglet=>go('espace',{...V,onglet}));
+  chaque('onglet',(onglet,b)=>{
+    const selection=b.classList.contains('voir-plan')?{apercu:Math.max(0,z.r),division:z.div}:b.classList.contains('identite')?{classe:undefined}:{};
+    go('espace',{...V,onglet,...selection});
+  });
   if($('domaine'))$('domaine').onchange=e=>go('espace',{...V,d:e.target.value});
   for(const [cle,attr]of [['insigne','apercu'],['division','division'],['classe','classe']])
-    chaque(cle,k=>{const y=scrollY;V[attr]=+k;espace();scrollTo(0,y)});
+    chaque(cle,(k,b)=>{
+      const y=cle==='classe'&&b.closest('.affinites')?0:scrollY;
+      V[attr]=+k;espace();scrollTo(0,y);
+    });
   if(onglet==='graph')activeGraph(false);
 }
 function lanceEpreuve(d,niveau){

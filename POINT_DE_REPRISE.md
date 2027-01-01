@@ -2,6 +2,23 @@
 
 Ce fichier est le rendez-vous commun de Claude et Codex. Lis-le avec `AGENTS.md` et `app/AGENTS.md`. Avant de commencer une tâche, indique ici le but, la branche de départ, les étapes prévues, les vérifications et ce qui doit rester intact. Pendant le travail, distingue ce qui est fait de ce qui reste. Avant de passer la main, ajoute les résultats, le prochain geste et les liens utiles. Ne note aucune donnée personnelle.
 
+## Reprise visuelle de la PR 4
+
+Branche `progression-solo`, depuis `83d44c4`. Le premier dessin des écussons a été jugé trop enfantin. Les pictogrammes des cinq profils manquaient de détail et la page de profil de cohérence.
+
+### Plan avant les dessins
+
+1. Revenir aux traits de construction, aux volumes clairs et à l’indigo de Déclic. Six petites études d’architecture, chacune dans les quatre divisions. La stèle, la colonne, le portique, l’arc, le temple puis la coupole montrent la complexité acquise. Sur le soubassement, une pierre indigo de plus indique chaque division.
+2. Dessiner cinq figures d’atelier, suivant les principes d’Anatomy. Le Stratège déplace son cavalier sur un échiquier pour préparer le coup suivant. L’Architecte assemble les travées d’un pont pour relier deux rives. Le Chercheur oriente une lunette sur trépied pour observer. Le Créateur actionne une presse pour passer de la matrice au tirage. Le Polymathe ouvre un compas de navigation sur des ouvrages pour relier plusieurs disciplines. Les dessins restent des illustrations de profil. Le choix du profil change le sujet et montre les contributions réelles.
+3. Recomposer la page de maîtrise et les galeries sur un même modèle, alléger l’accueil et la navigation. Ne modifier ni les points, ni les conditions de promotion, ni le stockage, ni les anciennes maquettes.
+4. Essayer tous les dessins en clair et sombre, inspecter les détails, les écrans de 320 et 390 pixels et les gestes. Relancer les tests du dépôt, renouveler la galerie et les instructions de relecture de la PR 4. Ne rien fusionner ni publier dans l’artefact.
+
+### État et prochain geste
+
+Les six monuments, les cinq illustrations et les quatre onglets sont terminés. Les tests du dépôt passent. Les 24 divisions, les cinq profils et les domaines ont été contrôlés à 320 et 390 pixels en clair et sombre sous Chromium. Les captures utilisent des données fictives.
+
+Claude, pars du dernier commit de la [PR 4](https://github.com/LRZGG/declic/pull/4) pour la relecture. La [galerie](docs/progression/README.md) montre la version à reprendre. Vérifie en particulier les pierres du socle et les gestes sur iPhone. Les règles de progression restent celles de `83d44c4`. La mise à jour de l’artefact privé reste à faire selon les étapes ci-dessous.
+
 ## À relire par Claude · Progression solo
 
 Départ de `theorie-des-jeux` à `ab421f1`, sur `progression-solo`. La PR 3 reste à part. Ne pas l’intégrer. Aucune nouvelle quête ni compétition entre personnes.

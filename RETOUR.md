@@ -133,10 +133,10 @@ La branche `progression-solo` part de `theorie-des-jeux` à `ab421f1`. Elle ne r
 
 ### Ce que voit le joueur
 
-- La séance conserve les cubes et Explorer. Toucher le blason ouvre le profil. Le rang global et le rang de chaque domaine ont les mêmes six titres et les mêmes quatre divisions, de IV à I. Une division peut être franchie d’un coup si plusieurs conditions sont remplies ensemble.
+- La séance conserve les cubes et Explorer. Toucher le monument ouvre le profil. Le rang global et le rang de chaque domaine ont les mêmes six titres et les mêmes quatre divisions, de IV à I. Une division peut être franchie d’un coup si plusieurs conditions sont remplies ensemble.
 - Les points font monter le niveau sans plafond. Chaque dizaine franchie fête un palier. Le cadre du niveau passe au cuivre à 10, à l’argent à 30, à l’or à 60 et au platine à 100.
 - La forme compte les cartes déjà révisées dont la dernière note est au moins 3 et l’échéance à venir. Une dégradation ne retire jamais un titre. Cette proportion ne prédit pas une probabilité de réponse juste.
-- Le Stratège, l’Architecte, le Chercheur et le Créateur suivent les domaines les plus approfondis. Le Polymathe prime quand les six familles comptent chacune un domaine au moins Compétent. Les critères et les scores par groupe sont visibles dans Insignes.
+- Le Stratège, l’Architecte, le Chercheur et le Créateur suivent les domaines les plus approfondis. Le Polymathe prime quand les six familles comptent chacune un domaine au moins Compétent. Les critères et les scores par groupe sont visibles dans Profils.
 - Le graphique sur l’accueil compare les semaines du lundi au dimanche. Toucher une date montre les valeurs, l’écart et, dans Progrès, les noms des mots appris. L’objectif local vaut un mot par défaut, au choix 1, 2, 3 ou 5. Le pointillé représente l’objectif actuel et ne reconstitue pas les objectifs passés. Le raccourci permet d’apprendre le mot suivant.
 - Dans Progrès, comparer aussi les mois et la meilleure semaine terminée pour les points, mots appris, leçons apprises, cartes révisées, explications justes et rappels longs. Les totaux ne comparent que les dates communes, jusqu’au jour courant ou au dernier jour du mois le plus court. Les jours futurs et les jours avant le début de l’historique sont absents. Le record de réussite exige cinq révisions dans une semaine terminée. Les jours sans action après le début connu comptent pour zéro.
 
@@ -174,3 +174,11 @@ Par domaine, les seuils de notions restent ceux de `marches`. Compétent demande
 - Captures relues à 320 et 390 pixels en clair et sombre. Essais de deux promotions successives et de la reprise du cas après rechargement. Un essai complémentaire sur données fictives a donné 92 points en une séance de 12 comme en quatre séances de 3, dont un rappel long et une prime de quête. Le test incluait un rechargement.
 - Les dates de rappel long ne sont suivies précisément qu’à partir de cette version. Les anciennes cartes sans journal complet gardent le calcul historique de points de Déclic. Les réponses aux cartes retournées restent autoévaluées. Les promotions et les cas sont corrigés par l’application. Les explications libres dépendent du prof Claude comme avant.
 - Safari sur un vrai iPhone, la version privée et les conflits de saisie simultanée sur deux appareils restent à vérifier. Les objectifs quotidiens sont propres à chaque appareil. Aucune nouvelle dépendance, aucun nouvel accès externe. Les identifiants, les deux styles de maquettes et `note4` sont conservés.
+
+### Reprise visuelle des rangs et des profils
+
+- Dans `app/insignes.js`, les six monuments reprennent le trait fin et les volumes du Labo. On reconnaît le rang à sa silhouette et la division au nombre de pierres indigo sur le socle. Le chiffre romain reste lisible sur petit écran.
+- Les cinq illustrations montrent un échiquier, un pont, une lunette, une presse et des livres avec une boussole et un compas. L’onglet Profils indique ce qui a compté pour chaque spécialité. Les flèches permettent de toutes les explorer sans modifier celle obtenue.
+- Dans `app/index.html`, `app/profil.js` et `app/profil.css`, Maîtrise réunit le rang, les conditions de promotion, la prochaine action et la spécialité. La forme et le niveau viennent ensuite. Rangs et Profils ont chacun leur galerie. [Voir les captures](docs/progression/README.md).
+- Cette retouche conserve le barème de `83d44c4`, le stockage, les identifiants, les anciennes maquettes et les accès à Claude. Aucun changement de moteur.
+- Les contrôles de la section précédente ont été relancés. Le test de navigation parcourt aussi les profils du Polymathe au Stratège. Un essai complémentaire sous Chromium a parcouru les 24 divisions, les cinq profils et tous les domaines à 320 et 390 pixels dans les deux thèmes. Les captures ont été relues. La vérification sur un vrai iPhone et la mise à jour de l’artefact privé restent à faire par Claude.

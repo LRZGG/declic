@@ -9,7 +9,7 @@ const nb=n=>n==null?'—':n.toLocaleString('fr-FR');
 const diff=(a,b)=>a==null||b==null?'—':(a>b?'+':'')+nb(a-b);
 const barre=n=>`<span class="jauge"><i style="width:${n}%"></i></span>`;
 const onglets=(liste,cle,actif,label)=>`<div class="onglets" role="group" aria-label="${label}">${Object.entries(liste).map(([k,t])=>`<button data-${cle}="${k}" aria-pressed="${actif===k}">${t}</button>`).join('')}</div>`;
-const onglet=t=>onglets({rang:'Maîtrise',graph:'Progrès',guide:'Insignes'},'onglet',t,'Mon profil');
+const onglet=t=>onglets({rang:'Maîtrise',graph:'Progrès',guide:'Rangs',classes:'Profils'},'onglet',t,'Mon profil');
 const titre=G=>SOLO.profils[G.solo.identite.id]?.[0]||'Profil en découverte';
 const stade=n=>n<10?'':n<30?'Cuivre':n<60?'Argent':n<100?'Or':'Platine';
 function signature(G){
@@ -60,48 +60,88 @@ function graphe(G,state,opts){
     ${!mini&&state.reglage&&cle==='mots'?onglets({1:'1',2:'2',3:'3',5:'5'},'objectif',String(objectif),'Mots par jour')+'<small>Objectif quotidien sur cet appareil, sans prime.</small>':''}
     </section>${mini?'':record(h,cle,mode)}`;
 }
-const niveaux=['Découvre les premières notions.','Reconnais les notions et leur sens.','Retrouve les réponses sans aide.','Explique et retiens dans le temps.','Réussis le boss du domaine.','Applique et réussis le boss final.'];
+const niveaux=[
+  'Tu commences à construire tes repères.',
+  'Tu reconnais les notions et leur sens.',
+  'Tu retrouves les réponses sans aide.',
+  'Tu sais expliquer et retenir dans le temps.',
+  'Tu as réussi le boss du domaine.',
+  'Tu sais appliquer tes connaissances et tu as réussi la finale.'
+];
+const monuments=['Stèle','Colonne','Portique','Arc','Temple','Coupole'];
+const plan=corps=>`<div class="dessin-plan"><i></i>${corps}<i></i></div>`;
+const repere=(g,d)=>`<div class="repere-plan"><span>${g}</span><span>${d}</span></div>`;
+const indice=i=>String(i+1).padStart(2,'0');
 function galerie(G,s){
-  const rank=s.apercu??G.r,div=s.division??G.solo.total.div,ident=G.solo.identite;
-  const choix=s.classe??Math.max(0,ident.id),p=SOLO.profils[choix];
+  const rank=s.apercu??G.r,div=s.division??G.solo.total.div;
+  const actif=rank===G.r&&div===G.solo.total.div;
+  const contexte=rank>=4?['Tu as atteint Expert dans cinq domaines.','Tu as atteint Maître dans cinq domaines.'][rank-4]:niveaux[rank];
   return `<section class="galerie">
-    <div class="tete"><h2>Les six rangs</h2><small>24 divisions</small></div>
+    ${repere('Les six rangs','24 divisions')}
     <div class="vitrine">${JEU.RANGS.map((nom,i)=>`<button data-insigne="${i}" aria-pressed="${i===rank}">${blason(i,div)}<span>${nom}</span></button>`).join('')}</div>
     ${onglets(Object.fromEntries(SOLO.divisions.map((n,i)=>[i,n])),'division',String(div),'Aperçu de la division')}
-    <div class="legende-rang"><small>Aperçu</small><h3>${JEU.RANGS[rank]} ${SOLO.divisions[div]}</h3><p>${niveaux[rank]}</p></div>
-    <p class="mute">Chaque rivet clair marque une division. De IV à I, puis au rang suivant. Les étoiles récompensent un nouveau sans-faute après 30 jours.</p>
-    </section>
-    <section class="galerie"><h2>Les cinq profils</h2>
-    <div class="portraits">${SOLO.profils.map(([nom],i)=>`<button data-classe="${i}" aria-pressed="${i===choix}" aria-label="${nom}">${icone(i)}</button>`).join('')}</div>
-    <div class="legende-rang"><small>${choix===ident.id?'Ton profil actuel':'Aperçu'}</small><h3>${p[0]}</h3><p>${p[1]}</p></div>
-    <p class="mute">${choix===4?'Atteins Compétent dans au moins un domaine de chacune des six familles.':p[2].map(d=>s.libelles[d]).filter(Boolean).join(' · ')}</p>
-    <p class="mute">Ton profil suit tes acquis. Chaque notion apprise, expliquée, retrouvée après 21 jours et chaque cas réussi apporte une marque dans son groupe. Le groupe en tête donne ton titre. En cas d’égalité, le premier affiché passe devant. Polymathe prime dès que les six familles sont représentées.</p>
-    <div class="affinites">${SOLO.profils.map(([nom],i)=>`<div>${icone(i)}<b>${nom}</b><span>${i===4?ident.large+' / 6':nb(ident.poids[i])}</span></div>`).join('')}</div>
-    <h3>Cadres de niveau</h3><div class="metaux">${[10,30,60,100].map(n=>`<div class="carriere" data-metal="${stade(n)}">${stade(n)} · ${n}</div>`).join('')}</div>
+    <div class="plan-rang legende-rang">
+      <div><small>${actif?'Ton rang':monuments[rank]+' · '+indice(rank)}</small><h2>${JEU.RANGS[rank]} ${SOLO.divisions[div]}</h2><p>${contexte}</p></div>
+      ${plan(blason(rank,div))}
+    </div>
+    <p class="mute">Chaque pierre indigo du socle marque une division, de IV à I. Choisis un monument pour l’examiner.</p>
+    <details class="dt"><summary>Les cadres de niveau</summary><div class="metaux">${[10,30,60,100].map(n=>`<div class="carriere" data-metal="${stade(n)}">${stade(n)} · ${n}</div>`).join('')}</div></details>
     </section>`;
+}
+function profils(G,s,libelles){
+  const {id,poids,large}=G.solo.identite,i=s.classe??Math.max(0,id),[nom,desc,ds]=SOLO.profils[i];
+  const lignes=i===4?JEU.FAM.map((fam,j)=>{
+    const atteint=JEU.RANGES[j].some(k=>G.D.get(k)?.r>=2);
+    return [fam,atteint?'Validée':'En cours'];
+  }):ds.filter(d=>G.D.has(d)).map(k=>{
+    const z=G.D.get(k);
+    return [libelles[k],z.n+z.ex+z.long+z.cas];
+  }).sort((a,b)=>b[1]-a[1]);
+  const clarte=['Ton groupe le plus approfondi donne ton profil.','Une notion rapporte une marque quand tu l’apprends, une autre quand tu l’expliques et une troisième quand tu la retrouves après 21 jours. Un cas pratique réussi ajoute une marque.','En cas d’égalité, le premier groupe affiché passe devant. Polymathe prend la priorité dès que tu es Compétent dans un domaine de chacune des six familles.'];
+  return `<section class="profils">
+    ${repere(i===id?'Ton profil actuel':'Aperçu du profil',indice(i)+' / 05')}
+    <div class="portrait">
+      ${plan(icone(i))}
+      <button data-classe="${(i+4)%5}" aria-label="Profil précédent">‹</button>
+      <button data-classe="${(i+1)%5}" aria-label="Profil suivant">›</button>
+    </div>
+    <div class="legende-rang"><h2>${nom}</h2><p>${desc}</p></div>
+    <div class="affinites">${SOLO.profils.map(([t],j)=>`<button data-classe="${j}" aria-pressed="${i===j}">
+      ${icone(j)}<span>${t}${j===id?'<small>Ton profil</small>':''}</span>
+      <b>${j===4?large+' / 6':nb(poids[j])}</b></button>`).join('')}</div>
+    <section class="repartition">${repere(nom,i===4?'Familles':'Marques')}
+      ${lignes.map(([d,n])=>`<div><span>${d}</span>${i===4?'':barre(100*n/Math.max(1,poids[i]))}<b>${n}</b></div>`).join('')}
+    </section>
+    <details class="dt"><summary>Comment mon profil évolue</summary>${clarte.map(t=>`<p>${t}</p>`).join('')}</details>
+  </section>`;
 }
 function maitrise(G,s,options){
   const {domaines,action,esc}=options,id=s.d||'tous',z=G.D.get(id)||G.solo.total;
-  const forme=z.vues?Math.round(100*z.aJour/z.vues):null;
-  const select=`<label class="contexte">Rang<select id="domaine"><option value="tous">Global</option>${domaines.map(([d,t])=>`<option value="${esc(d)}" ${id===d?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
-  return `${select}<section class="fiche-grade">
-    <div class="hero-grade">${blason(z.r,z.div)}<div>
-      <small>${z.r<0?'Première découverte':z.r===5?'Prestige · '+z.et+' ★':'Division '+SOLO.divisions[z.div]}</small>
-      <h2>${z.nom||'À découvrir'}</h2><p>${nb(z.n)} notion${z.n>1?'s':''} sur ${z.t}</p>
-    </div></div>
+  const forme=z.vues?Math.round(100*z.aJour/z.vues):null,profil=G.solo.identite.id;
+  const select=`<label class="contexte"><select aria-label="Rang global ou par domaine" id="domaine"><option value="tous">Rang global</option>${domaines.map(([d,t])=>`<option value="${esc(d)}" ${id===d?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
+  return `<section class="fiche-grade">
+    <div class="plan-rang">
+      <div>${select}<h2>${z.nom||'À découvrir'}</h2>
+      <p>${nb(z.n)} notion${z.n>1?'s':''} sur ${z.t}</p>
+      ${z.r===5?`<small>Prestige · ${z.et} ★</small>`:''}</div>
+      <button class="voir-plan${z.r<0?' futur':''}" data-onglet="guide" aria-label="Voir les rangs">${plan(blason(Math.max(0,z.r),z.div))}</button>
+    </div>
     <div class="prochain"><span>${z.r===5?'Prestige':('Vers '+z.cible)}</span><b>${z.pct} %</b></div>${barre(z.pct)}
-    <div class="criteres">${z.buts.map(b=>`<div class="${b.v>=b.but?'acquis':''}"><i>${b.v>=b.but?'✓':'·'}</i><span>${b.lib}</span><b>${nb(Math.min(b.v,b.but))} / ${b.but}</b></div>`).join('')}</div>
+    <div class="criteres">${z.buts.map(b=>`<div class="${b.v>=b.but?'acquis':''}"><i>${b.v>=b.but?'✓':''}</i><span>${b.lib}</span><b>${nb(Math.min(b.v,b.but))} / ${b.but}</b></div>`).join('')}</div>
     ${z.r===3&&id!=='tous'?'<small class="mute">Les trois premiers repères indiquent ta préparation. Seul le boss est obligatoire à ce stade.</small>':''}
     ${action}
   </section>
+  <button class="identite" data-onglet="classes">
+    ${plan(icone(profil<0?4:profil))}
+    <span><small>Spécialité</small><b>${titre(G)}</b>${profil<0?'Les cinq profils':SOLO.profils[profil][1]}</span><strong>›</strong>
+  </button>
   <section class="forme"><div class="tete"><h2>Forme du moment</h2><b>${forme==null?'—':forme+' %'}</b></div>
     ${barre(forme||0)}<p>${z.vues?z.aJour+' sur '+z.vues+' cartes déjà révisées sont réussies et encore à jour.':'Tes premières révisions donneront une mesure.'}</p>
     <p class="mute">Le rang reste acquis. La forme suit les échéances. ${z.retard?z.retard+' à revoir, nouvelles cartes comprises.':''}</p>
     ${z.retard?'<button id="consolider">Réviser les cartes dues</button>':''}
   </section>
   ${cadre(G)}
-  <button class="identite" data-onglet="guide">${icone(G.solo.identite.id)}<span><small>Ton profil actuel</small><b>${titre(G)}</b></span><b>›</b></button>
   <details class="dt"><summary>Comment monter ?</summary><p>Les divisions suivent les critères du rang. Les épreuves de trois questions complètent la barre de 95 à 100 % avant Compétent et Performant. Une fois Performant, réussis les boss de cinq domaines pour le titre global. Pour Maître, réussis les cinq finales. Dans un domaine, termine les notions, résous un cas puis passe le boss final sans faute.</p><p>À chaque nouvelle finale réussie après 30 jours, une étoile reste sur le titre. Trois étoiles amènent à Maître I, puis tu continues à les collectionner.</p></details>`;
 }
-return {signature,stade,onglet,maitrise,galerie,graphe};
+return {signature,stade,onglet,maitrise,galerie,profils,graphe};
 })();
