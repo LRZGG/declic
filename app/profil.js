@@ -107,7 +107,7 @@ function profils(G,s,libelles){
     </div>
     <div class="legende-rang"><h2>${nom}</h2><p>${desc}</p></div>
     <div class="affinites">${SOLO.profils.map(([t],j)=>`<button data-classe="${j}" aria-pressed="${i===j}">
-      ${icone(j)}<span>${t}${j===id?'<small>Ta classe</small>':''}</span>
+      ${icone(j,true)}<span>${t}${j===id?'<small>Ta classe</small>':''}</span>
       <b>${j===4?large+' / 6':nb(poids[j])}</b></button>`).join('')}</div>
     <section class="repartition">${repere(nom,i===4?'Familles':'Marques')}
       ${lignes.map(([d,n])=>`<div><span>${d}</span>${i===4?'':barre(100*n/Math.max(1,poids[i]))}<b>${n}</b></div>`).join('')}
@@ -132,7 +132,7 @@ function maitrise(G,s,options){
     ${action}
   </section>
   <button class="identite" data-onglet="classes">
-    ${profil<0?`<span class="apercu-classes">${SOLO.profils.map((_,i)=>icone(i)).join('')}</span>`:plan(icone(profil))}
+    ${profil<0?`<span class="apercu-classes">${SOLO.profils.map((_,i)=>icone(i,true)).join('')}</span>`:plan(icone(profil))}
     <span>${profil<0?'<b>Les cinq classes</b>Découvre celle qui te correspond.':`<small>Classe</small><b>${titre(G)}</b>${SOLO.profils[profil][1]}`}</span><strong>›</strong>
   </button>
   <section class="forme"><div class="tete"><h2>Forme du moment</h2><b>${forme==null?'—':forme+' %'}</b></div>

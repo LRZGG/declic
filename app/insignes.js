@@ -127,92 +127,92 @@ function blason(r,div=0){
   return svg('r'+r+div,'blason','0 -4 184 188',()=>oblique(77,4,socle(div))+(r===5?coupole():oblique(77,4,etudes[r]())));
 }
 
-// Emblèmes de face. La découpe de chaque monture se lit aussi en vignette.
-// Les facettes suivent le contour, sans dégradés à identifiants partagés.
-const encre='var(--fond-email)',email='var(--email)',acier='var(--acier)',
-      argent='var(--argent)',reflet='var(--reflet)',lapis='var(--lapis)';
-const pan=(d,c)=>forme(d,c,'none');
-const miroir=s=>s+g('scale(-1 1)',s);
-const trace=pts=>'M'+pts.map(p=>p.join(' ')).join('L')+'Z';
-function monture(pts){
-  const bord=trace(pts);
-  const dedans=pts.map(([x,y])=>[.88*x,.88*y]);
-  const biseau=suite(pts.length,i=>{
-    const j=(i+1)%pts.length,[x,y]=pts[i],[u,v]=pts[j];
-    const lumiere=(u-x+y-v)/Math.hypot(u-x,v-y);
-    return forme(trace([pts[i],pts[j],dedans[j],dedans[i]]),
-      lumiere>1?reflet:lumiere>0?argent:lumiere>-.9?acier:email,encre,.9);
+// Emblèmes de classe en plan d'atelier. À gauche de l'axe la vue, à droite la coupe.
+// La coupe est calculée ici, sans clipPath ni identifiant, car un même dessin revient plusieurs fois par page.
+// icone(i,true) sert sous 60 pixels, avec des traits épais, une coupe pleine et sans axes.
+const arr=v=>+v.toFixed(2);
+const chemin=(l,ferme=true)=>'M'+l.map(p=>arr(p[0])+' '+arr(p[1])).join('L')+(ferme?'Z':'');
+const carre=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+const polygone=(n,r,a0=-90)=>Array.from({length:n},(_,i)=>{const a=(a0+i*360/n)*Math.PI/180;return [r*Math.cos(a),r*Math.sin(a)]});
+const decale=(l,[x,y])=>l.map(p=>[p[0]+x,p[1]+y]), reflete=l=>l.map(p=>[-p[0],p[1]]).reverse();
+function adoucit(l,r){
+  return l.flatMap((p,i)=>{
+    const a=l[(i+l.length-1)%l.length],b=l[(i+1)%l.length];
+    const da=Math.hypot(a[0]-p[0],a[1]-p[1]),db=Math.hypot(b[0]-p[0],b[1]-p[1]),q=Math.min(r,da/2.2,db/2.2);
+    const A=p.map((v,k)=>v+(a[k]-v)*q/da),B=p.map((v,k)=>v+(b[k]-v)*q/db);
+    return [0,.25,.5,.75,1].map(u=>[0,1].map(k=>(1-u)**2*A[k]+2*u*(1-u)*p[k]+u*u*B[k]));
   });
-  return place(0,3,forme(bord,encre,encre,3))
-    +forme(bord,encre,acier,4)+biseau+g('scale(.88)',forme(bord,encre,encre,2))
-    +g('scale(.83)',forme(bord,email,lapis,2))
-    +g('scale(.77)',forme(bord,encre,acier,1.15));
 }
-function stratege(){
-  const cadre=monture([[0,-87],[50,-68],[73,-68],[73,6],[59,42],[0,88],[-59,42],[-73,6],[-73,-68],[-50,-68]]);
-  const criniere=pan('M-3 -47Q46 -45 48 10L37 4L43 24L33 17L35 33L16 32Z',lapis)
-    +pan('M5 -42Q35 -36 43 -2Q29 -29 5 -33Z',argent);
-  const cheval=forme('M-33 34Q-26 14 -6 3L-2 -10L-16 -2L-30 0L-40 8L-50 2L-49 -9L-29 -31L-26 -41L-17 -44L-21 -57L-7 -50L0 -60L4 -43Q35 -25 26 34Z',reflet,encre,3)
-    +pan('M-31 31L-1 5L8 -19L-16 -7L-29 -4L-44 4L-40 6L-29 -2L-16 -3L-2 -10L-6 3Q-24 13 -31 31Z',acier)
-    +pan('M3 -40Q30 -19 25 32H1Q22 -1 3 -40Z',argent)
-    +pan('M12 -26Q27 -4 25 32H12Q23 3 12 -26Z',acier)
-    +pan('M-28 -27L-13 -32L-21 -24L-27 -24Z',encre)
-    +pan('M-46 -7L-39 -11L-44 -4Z',encre);
-  return cadre+place(1,0,criniere+cheval+forme('M-35 31H29L34 40H-40Z',argent,encre,3)
-    +pan('M-29 44H24L19 49H-24Z',lapis),.91);
+const arcade=(r,a,b,y)=>Array.from({length:13},(_,i)=>{const t=(a+(b-a)*i/12)*Math.PI/180;return [r*Math.cos(t),y+r*Math.sin(t)]});
+// Ce qui reste d'un contour à droite de l'axe.
+function moitie(l){
+  const o=[];
+  l.forEach((p,i)=>{
+    const q=l[(i+1)%l.length];
+    if(p[0]>=0)o.push(p);
+    if(p[0]*q[0]<0)o.push([0,p[1]+(q[1]-p[1])*p[0]/(p[0]-q[0])]);
+  });
+  return o;
 }
-function architecte(){
-  const cadre=monture([[0,-89],[76,-45],[76,43],[0,88],[-76,43],[-76,-45]]);
-  const equerre=forme('M-57 -14L0 41L57 -14V1L0 57L-57 1Z',lapis,encre,2)
-    +filet('M-57 -14L0 41L57 -14',argent,2);
-  const bras=miroir(
-    forme('M-11 -37L-44 24L-44 33L-30 27L0 -23Z',reflet,encre,2.5)
-    +pan('M-43 31L-7 -29L-2 -23L-31 26Z',acier)
-    +pan('M-43 32L-36 29L-45 39Z',argent));
-  return cadre+equerre+rect(-5,-63,10,19,argent,encre,2)
-    +filet('M-31 3Q0 15 31 3',argent,4)+bras
-    +rond(0,-32,15,15,argent,encre,3)+point(0,-32,8,encre)+point(0,-32,4,lapis)
-    +pan('M0 15L5 21L0 27L-5 21Z',reflet);
+// Hachures à 45 degrés, coupées aux bords de la pièce.
+function hachures(l,pas=6){
+  const traits=[],u=l.map(p=>p[0]+p[1]);
+  for(let c=Math.ceil(Math.min(...u)/pas)*pas;c<Math.max(...u);c+=pas){
+    const x=[];
+    l.forEach((p,i)=>{
+      const q=l[(i+1)%l.length],a=p[0]+p[1]-c-.001,b=q[0]+q[1]-c-.001;
+      if(a*b<0)x.push(p[0]+(q[0]-p[0])*a/(a-b));
+    });
+    x.sort((a,b)=>a-b);
+    for(let i=0;i+1<x.length;i+=2)traits.push(chemin([[x[i],c-x[i]],[x[i+1],c-x[i+1]]],false));
+  }
+  return traits.join('');
 }
-function chercheur(){
-  const cadran=rond(0,2,82,82,encre,acier,2)+rond(0,0,80,80,encre,argent,3)
-    +suite(60,i=>g(`rotate(${i*6})`,filet(i%5?'M0 -77v4':'M0 -77v9',i%5?acier:reflet,i%5?1.2:3)))
-    +suite(4,i=>g(`rotate(${i*90})`,forme('M-10 -77L0 -94L10 -77L0 -65Z',lapis,encre,2)
-      +pan('M0 -92V-68L-8 -77Z',reflet)))+rond(0,0,65,65,encre,lapis,2);
-  const orbites=suite(3,i=>g(`rotate(${i*120})`,rond(0,0,21,56,'none',encre,9)
-    +rond(0,0,21,56,'none',i===1?argent:reflet,5.5)
-    +rond(0,-56,6.6,6.6,lapis,encre,2)+point(-1,-57,2,reflet)));
-  return cadran+orbites+rond(0,0,12,12,lapis,argent,2)+point(-3,-3,4,reflet);
+const roue=adoucit(polygone(6,1,0).flatMap((_,i)=>[[-15,85],[15,85],[19,73],[41,73]].map(([a,r])=>{
+  const b=(i*60+a-90)*Math.PI/180;return [r*Math.cos(b),r*Math.sin(b)]})),4);
+const branche=[[-9,-29],[0,-24],[-24,30],[-33,46],[-32,27]];
+const alveole=c=>decale(adoucit(polygone(6,15,0),2),c);
+const classes=[
+  // Le Stratège. Un cavalier d'échecs sur un écu.
+  {cadre:adoucit([[-62,-66],[0,-80],[62,-66],[62,14],[40,54],[0,84],[-40,54],[-62,14]],7),
+   pieces:[adoucit([[-25,30],[-21,15],[-3,0],[-4,-7],[-17,-3],[-26,6],[-37,1],[-38,-9],[-21,-28],[-18,-44],[-8,-37],[0,-41],[18,-32],[28,-12],[29,10],[24,30]],4),adoucit(carre(-33,33,66,11),2)],
+   trous:[[-15,-20,2.6]],traits:[[[4,-30],[15,-17],[18,2],[14,24]]]},
+  // L'Architecte. Un compas dans un écrou.
+  {cadre:adoucit(polygone(6,84),9),
+   pieces:[[...arcade(40,52,128,-28),...arcade(33,128,52,-28)],branche,reflete(branche),adoucit(carre(-4.5,-56,9,16),2),decale(polygone(24,11),[0,-32])],
+   trous:[[0,-32,3.6]],traits:[]},
+  // Le Chercheur. Une fiole graduée sur un cadran.
+  {cadre:polygone(72,78),cadran:true,
+   pieces:[adoucit([[-9,-36],[9,-36],[9,-10],[34,34],[28,44],[-28,44],[-34,34],[-9,-10]],6),adoucit(carre(-14,-46,28,9),2.5)],
+   trous:[[6,22,4.6],[14,33,3.2],[1,6,2.6]],traits:[[[-17,6],[-9,6]],[[-23,17],[-12,17]],[[-29,28],[-15,28]]]},
+  // Le Créateur. Une plume de dessin dans un losange.
+  {cadre:adoucit([[0,-88],[66,-30],[66,30],[0,88],[-66,30],[-66,-30]],10),
+   pieces:[adoucit([[-14,-30],[14,-30],[26,4],[0,52],[-26,4]],3),adoucit(carre(-18,-46,36,13),2.5)],
+   trous:[[0,2,5]],traits:[[[0,7],[0,50]],[[-18,-39.5],[18,-39.5]]]},
+  // Le Polymathe. Six alvéoles pour les six familles, réunies dans une roue à six dents.
+  {cadre:roue,coeur:6,pieces:[...polygone(6,29).map(alveole),alveole([0,0])],trous:[],traits:[]}
+];
+function embleme({cadre,cadran,pieces,coeur,trous,traits},petit){
+  const e=petit?{cadre:6.5,piece:5,trait:4}:{cadre:3,piece:2.4,trait:1.7};
+  const rayon=(a,r)=>[r*Math.cos(a),r*Math.sin(a)];
+  let s=forme(chemin(cadre),papier,trait,e.cadre);
+  if(!petit){
+    s+=filet(chemin(cadre.map(p=>p.map(v=>.9*v))),fin,1.2);
+    if(cadran)s+=suite(36,i=>{const a=i*Math.PI/18;return filet(chemin([rayon(a,78),rayon(a,70.5)],false),i%3?fin:trait,i%3?1:1.8)});
+    s+=['M0 -97V97','M-97 0H97'].map(d=>`<path d="${d}" fill="none" stroke="${fin}" stroke-dasharray="13 4 2.5 4"/>`).join('');
+  }
+  let corps=pieces.map((p,i)=>forme(chemin(p),i===coeur?bleu:papier,'none')).join('');
+  pieces.forEach((p,i)=>{
+    const m=moitie(p);
+    if(i===coeur||m.length<3)return;
+    corps+=forme(chemin(m),petit?bleu:clair,'none');
+    if(!petit)corps+=filet(hachures(m),bleu,1.5);
+  });
+  corps+=pieces.map(p=>filet(chemin(p),trait,e.piece)).join('');
+  if(!petit)corps+=traits.map(t=>filet(chemin(t,false),trait,e.trait)).join('');
+  corps+=trous.slice(0,petit?1:9).map(([x,y,r])=>rond(x,y,petit?r+2:r,petit?r+2:r,papier,trait,petit?3:2)).join('');
+  return s+(petit?g('scale(1.16)',corps):corps);
 }
-function createur(){
-  const cadre=monture([[0,-85],[56,-55],[56,25],[0,89],[-56,25],[-56,-55]]);
-  const ailes=miroir(suite(3,i=>place(3*i,21*i,
-    forme(`M-38 ${-17-i*3}L-96 -43L-81 -20L-38 ${-4-i*3}Z`,argent,encre,2.4)
-    +pan(`M-40 ${-16-i*3}L-93 -41L-75 -25L-40 ${-10-i*3}Z`,reflet))));
-  const plume=forme('M0 -58L34 3L18 31H-18L-34 3Z',reflet,encre,3)
-    +pan('M0 -53L32 3L17 29H0Z',argent)
-    +miroir(pan('M-31 3L-18 7L-16 29Z',acier))
-    +filet('M0 -54V-2',encre,4)+point(0,-2,9,encre)
-    +forme('M-20 33H20V42H-20Z',lapis,encre,2)+pan('M-13 46H13L0 60Z',argent);
-  return cadre+miroir(pan('M-57 -30L-30 -19L-29 32L-58 20Z',encre))+ailes+plume;
-}
-function polymathe(){
-  const cadre=monture([[0,-90],[28,-66],[68,-68],[68,-30],[90,0],[68,30],[68,58],[38,58],[0,88],[-38,58],[-68,58],[-68,30],[-90,0],[-68,-30],[-68,-68],[-28,-66]]);
-  const livre=miroir(pan('M0 43Q-16 29 -54 30V-6L-47 -12V20Q-21 20 0 34Z',lapis)
-    +forme('M0 36Q-18 22 -47 23V-19Q-20 -17 0 -2Z',reflet,encre,2.5)
-    +pan('M-20 -10L-2 -1V32L-13 26Z',argent)
-    +filet('M-39 0Q-25 1 -12 9M-39 9Q-25 10 -12 18',acier,2));
-  const etoile=suite(6,i=>g(`rotate(${60*i})`,pan('M-8 -13L0 -40L8 -13L0 0Z',reflet)
-    +pan('M0 -40L8 -13L0 0Z',lapis)));
-  const contour=trace(Array.from({length:12},(_,i)=>{
-    const a=i*Math.PI/6,r=i%2?15:40;
-    return [r*Math.sin(a),-r*Math.cos(a)];
-  }));
-  return cadre+place(0,5,livre)+place(0,-25,forme(contour,encre,encre,7)+etoile,.91)
-    +point(0,-25,7,encre)+point(0,-25,4,argent)
-    +pan('M-10 53L0 58L10 53L0 65Z',reflet);
-}
-const emblemes=[stratege,architecte,chercheur,createur,polymathe];
-const icone=i=>emblemes[i]?svg('p'+i,'symbole','-100 -100 200 200',emblemes[i]):'';
+const icone=(i,petit)=>classes[i]?svg('p'+i+(petit?'s':''),'symbole',petit?'-92 -92 184 184':'-100 -100 200 200',()=>embleme(classes[i],petit)):'';
 return {blason,icone};
 })();

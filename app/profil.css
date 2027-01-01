@@ -18,11 +18,6 @@ main:has(.profil-titre),main:has(.accueil-solo){padding-top:12px;gap:14px}
  --indigo:light-dark(#3545c9,#8496ff);--azur:light-dark(#c2caff,#44539c);
  --halo:light-dark(#dee2f480,#02071670);display:block;width:100%;height:auto;
 }
-.symbole{
- --fond-email:light-dark(#111a3d,#11152d);--email:light-dark(#273775,#243372);
- --lapis:light-dark(#5068ed,#7289ff);--acier:light-dark(#8192c0,#90a2d2);
- --argent:light-dark(#c9d4f4,#c3cfee);--reflet:light-dark(#fff,#f8faff);
-}
 .identite .dessin-plan .symbole{width:80%;max-width:110px}
 .signature,.identite{display:grid;grid-template-columns:58px 1fr auto;align-items:center;text-align:left;gap:12px;padding:5px 0 11px;border:0;border-bottom:1px solid var(--line);border-radius:0;margin-bottom:6px}
 .signature span,.identite span{display:grid}
@@ -101,7 +96,7 @@ main:has(.profil-titre),main:has(.accueil-solo){padding-top:12px;gap:14px}
 .plan-rang.legende-rang h2{font-size:23px;margin-top:6px}
 .portrait{display:grid;grid-template-columns:1fr;place-items:center;position:relative}
 .portrait .dessin-plan{width:100%;padding:6px 0}
-.portrait .symbole{width:53%;max-width:212px;animation:sceau .3s ease both}
+.portrait .symbole{width:62%;max-width:240px;animation:sceau .3s ease both}
 .portrait button{position:absolute;top:calc(50% - 23px);width:42px;height:46px;min-height:44px;font:400 32px/1 system-ui;padding:0;border:0;color:var(--encre);left:-6px}
 .portrait button:last-child{left:auto;right:-6px}
 .profils>.legende-rang{text-align:center;margin:0 0 7px}

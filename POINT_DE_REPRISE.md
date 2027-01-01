@@ -17,9 +17,13 @@ Relue à `f9de3a0`. L'appli privée contient maintenant les rangs, les classes e
 
 **Pas vérifié** : un vrai iPhone, et la reprise entre deux appareils réels.
 
-### En attente · Les icônes de classe
+### Fait · Les icônes de classe en plan d'atelier
 
-Lorenzo trouve les cinq emblèmes trop éloignés de l'appli. Il veut des icônes de classe plus « ingénieur », dans l'esprit d'Anatomy. Claude a dessiné trois directions dans une page privée : Plaque (blason usiné, signe en relief), Plan (vue et coupe hachurée) et Pièce (petite maquette isométrique). Lorenzo choisit, puis Claude les installe à la place de `icone()` dans `insignes.js`. **Codex : ne redessine pas les emblèmes en attendant.** Les monuments de rang restent.
+Lorenzo a choisi la direction Plan. Elle remplace les cinq emblèmes dans `insignes.js`, avec une version épaissie pour les listes. Les noms, les règles, la classe acquise et les monuments de rang ne changent pas. Les captures `emblemes.png`, `collection.png` et `maitrise*.png` de la galerie montrent encore les anciens emblèmes. **Codex : garde ce style pour toute nouvelle classe.**
+
+Version en ligne : `1798767559-7ed7`, qui remplace `1798765871-e81d`.
+
+**Prochain geste** : Lorenzo essaie sur son iPhone, puis décide s'il faut fusionner. Ensuite, la théorie des jeux à deux, plus bas.
 
 ## Maître et les cinq classes · PR 4
 
