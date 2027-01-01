@@ -44,6 +44,11 @@ Une idée tirée d'un livre porte aussi `liv` (titre, auteur, année) et `sol` :
 - Le journal est automatique, il n'a rien à cocher. `trace()` écrit dans `jr_AAAAMMJJ_…` : l = lu, r = cartes révisées, b = dont justes, m = maquette touchée, x = verdict de son explication. `suivi(id)` rassemble tout pour un mot ou une leçon
 - Le mot du soir et les mots qu'il ajoute lui-même vivent dans la base, pas dans les fichiers : `mot_…`, `mach_…` et `mm_…` qui relie les deux
 
+## Flash
+
+- Depuis Séance, `flash.js` et `flash.css` proposent Quiz, Lecture et Visuel. Le branchement de `index.html` fournit les fiches, le mot du jour et les aperçus fixes du Labo. Garder les boutons accessibles au pouce, sans chrono ni saisie.
+- La clé locale `declic-flash-1` conserve le mode, la date locale, les identifiants déjà présentés dans l’ordre et la prochaine forme du quiz. Un seul historique pour les trois modes. Aucun point, aucune écriture de révision ni de série. Tester avec `node outils/flash.js` et `python3 outils/flash.py`.
+
 ## Le jeu
 
 - `jeu.js` calcule le niveau, les points, la série, les jokers, les paris, le combo, les badges et les six directions du dessin. `solo.js` calcule les preuves, les promotions, les profils et les périodes comparées. Vérifier les règles avec `node outils/solo.js`
