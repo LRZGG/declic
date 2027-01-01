@@ -2,6 +2,26 @@
 
 Ce fichier est le rendez-vous commun de Claude et Codex. Lis-le avec `AGENTS.md` et `app/AGENTS.md`. Avant de commencer une tâche, indique ici le but, la branche de départ, les étapes prévues, les vérifications et ce qui doit rester intact. Pendant le travail, distingue ce qui est fait de ce qui reste. Avant de passer la main, ajoute les résultats, le prochain geste et les liens utiles. Ne note aucune donnée personnelle.
 
+## Flash · Essai sur téléphone
+
+Départ sur `mode-flash` depuis `progression-solo` à `c1083c5`, dernière version privée signalée par Claude. Lorenzo veut pouvoir enchaîner des passages très courts, comparer plusieurs façons de jouer et s’arrêter à tout moment. Il demande de fusionner la PR Flash et de laisser à Claude la mise à jour privée. Cibler `progression-solo` pour isoler Flash sans embarquer les PR 1, 2 et 4 dans `main`.
+
+### Plan avant le code
+
+1. Un bouton depuis Séance, une carte à la fois, aucun clavier, aucune durée imposée. Trois essais accessibles d’un geste. Quiz alterne Souvenir et Vrai ou faux. Lecture affiche un mot et une image du quotidien. Visuel propose de reconnaître une maquette du Labo.
+2. Reprendre le mot du jour et privilégier les notions à réviser. Garder le choix du mode et les mots déjà présentés sur cet appareil. Plusieurs passages dans la journée se partagent la même liste. Recycler les anciennes cartes quand le tour est fini.
+3. Isoler ces essais du score, des séries, des échéances et des acquis. Conserver les emblèmes choisis, les identifiants, les maquettes, les moteurs et les accès à Claude. Aucune dépendance.
+4. Essayer les gestes, les réouvertures, le rechargement, la journée suivante, les tours complets et les erreurs de chargement. Vérifier les écrans en clair et sombre à 320 et 390 pixels. Lancer les contrôles du dépôt et regarder les captures.
+5. Mettre à jour le bilan et le point de reprise, ouvrir et fusionner la PR Flash seule. Préparer les consignes pour Claude et les aperçus pour le téléphone.
+
+### À reprendre par Claude · Flash
+
+Les trois essais sont prêts côté code. [Voir les cartes sur téléphone](docs/flash/README.md) et [lire le bilan](RETOUR.md#flash). Les trois modes partagent la rotation quotidienne sur un appareil. La prochaine ouverture reprend le mode choisi avec un autre mot. Aucun score ni historique de révision n’est écrit par Flash.
+
+**Claude**, utilise la tête de `progression-solo` après la fusion de Flash. Compare d’abord la version privée actuelle à `c1083c5` et garde les changements plus récents. Pour l’appli, les seules différences à intégrer sont dans `app/index.html`, `app/flash.js` et `app/flash.css`. Garde les emblèmes en plan d’atelier, le rapprochement des mots du soir et les accès à Claude. Ne remplace pas la base et garde le partage privé.
+
+Teste un mot du jour, les trois modes, un retour le même jour et le passage au lendemain avec des données fictives. Vérifie que le score et les échéances restent identiques. Mets à jour l’artefact privé, indique ici la version installée et ce qui reste à tester sur iPhone. Garde les autres PR ouvertes. Lorenzo comparera les trois modes avant de décider de la suite.
+
 ## Fait · PR 4 relue et installée par Claude
 
 Relue à `f9de3a0`. L'appli privée contient maintenant les rangs, les classes et les graphiques. Version en ligne : `1798765871-e81d`, qui remplace `1798724064-2ff7`. Rien n'est fusionné. La PR 3 n'est pas intégrée.

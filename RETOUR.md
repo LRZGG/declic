@@ -192,3 +192,34 @@ Par domaine, les seuils de notions restent ceux de `marches`. Compétent demande
 - Tant qu’aucune classe n’est acquise, Maîtrise montre les cinq emblèmes ensemble. Auparavant, le dessin par défaut suggérait que le joueur était déjà Polymathe. Les noms internes, le calcul des classes, les points, le stockage et les accès à Claude restent les mêmes.
 - `outils/solo.js` vérifie que les cinq SVG sont distincts. `outils/navigateur.py` contrôle les cinq vignettes et le changement d’emblème du Polymathe au Stratège. L’essai complémentaire a parcouru les 24 divisions, les cinq classes et les domaines aux deux largeurs dans les deux thèmes. Contrôle du compte sans classe sur données fictives. Les essais locaux utilisent Chromium. Safari sur iPhone et l’artefact privé restent à vérifier.
 - Les commandes `node outils/solo.js`, `node outils/verif.js --liste`, `node outils/verif.js` et `python3 outils/navigateur.py` passent. La liste reste inchangée. Les 74 contrôles du navigateur sont réussis et les captures ont été relues.
+
+## Flash
+
+[Voir les trois essais et le parcours de test](docs/flash/README.md)
+
+La branche `mode-flash` part de `progression-solo` à `c1083c5`, qui inclut la dernière relecture de Claude et les emblèmes en plan d’atelier. La PR de cet essai cible cette branche pour laisser les autres PR et `main` en l’état. Le déploiement privé revient à Claude.
+
+### Ce qui change
+
+- Un bouton **Flash** à côté de la séance habituelle. Il ouvre directement une carte dans le dernier mode utilisé. Le premier lancement propose Quiz. Aucun clavier, aucun minuteur, aucun nombre de cartes à terminer.
+- **Quiz** alterne deux noms au choix et Vrai ou faux. Dans ce dernier cas, la question est de savoir si le nom correspond à la définition de la fiche. Une mauvaise proposition vient de préférence du même domaine. La correction redonne toujours le bon nom.
+- **Lecture** présente une définition et l’exemple de la fiche. **Visuel** utilise l’aperçu fixe du Labo. Le bouton Indice révèle la définition. Si le dessin ne charge pas, le texte permet de continuer. Les mots sans dessin sont accessibles dans les deux autres modes.
+- Sur petit écran, les textes les plus longs prennent la place du pictogramme. Les corrections restent à l’écran jusqu’au prochain geste.
+
+### Plusieurs passages dans la journée
+
+`app/flash.js` place d’abord le mot du jour s’il est disponible, puis les mots dont une carte est due, puis les autres mots connus, puis les découvertes. Dans chaque groupe le tirage est aléatoire. Seul le mot visé compte comme présenté. Un nom proposé comme mauvaise réponse peut donc revenir. Une carte passée, quittée ou remplacée en changeant de mode compte dans la rotation.
+
+La clé locale `declic-flash-1` conserve le jour, l’ordre des identifiants présentés, le mode et l’alternance du quiz. Aucune copie des textes ni des réponses. Le compteur montre les mots distincts présentés pendant la journée. Quand tous les mots compatibles ont défilé, le plus ancien revient. La première carte du lendemain relance la rotation en gardant le mode choisi.
+
+### Limites de l’essai
+
+Flash ne donne aucun point et ne valide ni révision, ni rang, ni jour de série. Les essais répétés ne peuvent donc pas fausser ces chiffres. Aucune nouvelle écriture dans la base de l’appli. La rotation dépend du stockage local de cet appareil. Si celui-ci est indisponible, elle reste en mémoire tant que la page est ouverte. Elle ne se synchronise pas d’un appareil à l’autre.
+
+Les associations de Vrai ou faux reposent sur les définitions existantes. Deux notions proches peuvent sembler compatibles. À surveiller pendant les essais, ainsi que les dessins difficiles à reconnaître. Les captures viennent de Chromium avec des données fictives. Safari sur iPhone, les mots privés et le partage entre appareils restent à vérifier.
+
+### Contrôles de Flash
+
+- `node outils/flash.js` passe pour 444 tirages par mode et 444 en alternance, avec une réouverture simulée à chaque carte. Les 222 mots des fichiers passent avant le premier retour. Le cas sans dessin et le changement de date sont couverts.
+- `python3 outils/flash.py` passe à 320 et 390 pixels, en clair et sombre. Le scénario de 16 cartes par configuration contrôle les deux types de quiz, Lecture, Visuel, l’indice, le retour le même jour, le rechargement, une panne d’image et la stabilité de la base fictive. Deux essais complémentaires à 320 × 640 sur les 222 mots en Quiz puis Lecture n’ont montré aucun débordement avec la police de test.
+- `node outils/verif.js --liste`, `node outils/verif.js`, `node outils/solo.js` et les 74 contrôles de `python3 outils/navigateur.py` passent. La liste des mots reste identique. Les captures ont été relues.
