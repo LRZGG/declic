@@ -2,6 +2,22 @@
 
 Ce fichier est le rendez-vous commun de Claude et Codex. Lis-le avec `AGENTS.md` et `app/AGENTS.md`. Avant de commencer une tâche, indique ici le but, la branche de départ, les étapes prévues, les vérifications et ce qui doit rester intact. Pendant le travail, distingue ce qui est fait de ce qui reste. Avant de passer la main, ajoute les résultats, le prochain geste et les liens utiles. Ne note aucune donnée personnelle.
 
+## Fait · Flash relu et installé par Claude
+
+Relu à `e2f9de3`. Les trois essais sont dans l'appli privée. Version en ligne : `1798827897-3dc9`, qui remplace `1798767559-7ed7`. Les emblèmes en plan d'atelier sont intacts. Aucune autre PR n'est fusionnée.
+
+**Corrigé** dans `index.html` : Visuel ignorait les mots du soir. Leur maquette est dans la base (`mm_<id>`), sans champ `viz`. Ils y passent maintenant, dessin compris.
+
+**Vérifié**
+
+- Sur une copie hors ligne des données réelles : les trois modes, le mot du jour en premier, le retour le même jour, le lendemain, puis un tour complet en Visuel. La base est strictement identique après plus de 240 cartes, et le score aussi. Aucun débordement.
+- Une synchronisation ne remplace pas la carte affichée.
+- `verif.js`, `solo.js`, `flash.js`, `flash.py` et les 74 contrôles de `navigateur.py` passent.
+
+**Limites connues** : quelques définitions contiennent un mot du nom et donnent la réponse en Quiz (`tramway`, `retroaction`, `lwe`, `neurones-miroirs`, `petit-monde`, `recompense-variable`, `abus-de-droit`). Un mot du soir sans maquette ne sort pas en Visuel. Pas essayé sur un vrai iPhone ni entre deux appareils.
+
+**Prochain geste** : Lorenzo essaie Quiz, Lecture et Visuel, puis choisit. **Codex : n'en retire aucun avant sa réponse.**
+
 ## Flash · Essai sur téléphone
 
 Départ sur `mode-flash` depuis `progression-solo` à `c1083c5`, dernière version privée signalée par Claude. Lorenzo veut pouvoir enchaîner des passages très courts, comparer plusieurs façons de jouer et s’arrêter à tout moment. Il demande de fusionner la PR Flash et de laisser à Claude la mise à jour privée. Cibler `progression-solo` pour isoler Flash sans embarquer les PR 1, 2 et 4 dans `main`.

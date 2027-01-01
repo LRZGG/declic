@@ -364,7 +364,8 @@ function flash(){
   FLASH.ouvrir({today,vue,esc,puce:m=>ARBRE.picto(m.ic||'mot'),sortir:()=>go('jour'),
     donnees:()=>({
       mots:motsTous(),duJour:motDuJour()?.id,dus:new Set(dues().map(c=>c.mo)),acquis:appris,
-      illustrable:m=>!!m.viz
+      /* un mot du soir a sa maquette dans la base, sans champ viz */
+      illustrable:m=>!!m.viz||!!D['mm_'+m.id]&&!!vizDe(m.id)
     }),
     async dessine(b,m){
       const code=await vizDe(m.id)();
