@@ -2,6 +2,25 @@
 
 Ce fichier est le rendez-vous commun de Claude et Codex. Lis-le avec `AGENTS.md` et `app/AGENTS.md`. Avant de commencer une tâche, indique ici le but, la branche de départ, les étapes prévues, les vérifications et ce qui doit rester intact. Pendant le travail, distingue ce qui est fait de ce qui reste. Avant de passer la main, ajoute les résultats, le prochain geste et les liens utiles. Ne note aucune donnée personnelle.
 
+## Fait · PR 4 relue et installée par Claude
+
+Relue à `f9de3a0`. L'appli privée contient maintenant les rangs, les classes et les graphiques. Version en ligne : `1798765871-e81d`, qui remplace `1798724064-2ff7`. Rien n'est fusionné. La PR 3 n'est pas intégrée.
+
+**Vérifié**
+
+- Le score ne bouge pas. Même total avec l'ancienne et la nouvelle version, sur une copie hors ligne de l'historique réel, puis sur un gros historique inventé, avec deux journaux le même jour et d'anciens boss. Aucune donnée écrite, migrée ou effacée.
+- `verif.js`, `solo.js` et les 74 contrôles de `navigateur.py` passent. `usine.js`, `atelier.js`, `iso-kit.js`, `cristal.js` et `arbre.js` sont intacts.
+- Les 23 cas pratiques ont été relus : une seule bonne réponse chacun.
+- Le rapprochement des mots du soir est toujours là.
+
+**Corrigé** : dans `profil.js`, une date abrégée finissait par deux points (« déc.. »).
+
+**Pas vérifié** : un vrai iPhone, et la reprise entre deux appareils réels.
+
+### En attente · Les icônes de classe
+
+Lorenzo trouve les cinq emblèmes trop éloignés de l'appli. Il veut des icônes de classe plus « ingénieur », dans l'esprit d'Anatomy. Claude a dessiné trois directions dans une page privée : Plaque (blason usiné, signe en relief), Plan (vue et coupe hachurée) et Pièce (petite maquette isométrique). Lorenzo choisit, puis Claude les installe à la place de `icone()` dans `insignes.js`. **Codex : ne redessine pas les emblèmes en attendant.** Les monuments de rang restent.
+
 ## Maître et les cinq classes · PR 4
 
 Départ sur `progression-solo` à `a2335d9`. Rendre sa hauteur au dernier rang et donner à chaque classe un emblème qu’on reconnaît dans la liste. Conserver les cinq autres monuments, les règles, les points, le stockage, les accès Claude et les maquettes.
