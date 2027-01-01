@@ -53,7 +53,7 @@ function graphe(G,state,opts){
       <span>${cle==='mots'?`<em style="bottom:${100*objectif/max}%"></em>`:''}${barreV(j.x,'actuel')}${barreV(j.y,'ancien')}</span><small>${mois?k+1:jours[k]}</small></button>`).join('')}</div>
     <div class="lecture-jour" aria-live="polite">${t(l.x,l.d)}${t(l.y,l.avant)}<span>Écart</span><b>${diff(l.x,l.y)}</b></div>
     ${nomsJ?`<div class="detail-jour">${nomsJ}</div>`:''}
-    ${mini?'':`<small class="mute">${cle==='long'?'Réussites avec au moins 21 jours depuis le dernier essai. ':''}Comparaison avec ${ancien?'la période du '+court(ancien):'un record à venir'}. Un tiret indique un jour futur ou sans historique.</small>`}
+    ${mini?'':`<small class="mute">${cle==='long'?'Réussites avec au moins 21 jours depuis le dernier essai. ':''}Comparaison avec ${ancien?'la période du '+court(ancien):'un record à venir'} · Un tiret indique un jour futur ou sans historique.</small>`}
     ${cle==='mots'?`<div class="objectif"><small class="repere">Pointillés · objectif actuel de ${objectif} mot${objectif>1?'s':''} par jour</small><span><b>${ajd} / ${objectif}</b> · mots aujourd’hui</span>${!mini?'<button class="lien" id="regler">Régler</button>':''}
     ${barre(Math.min(100,ajd*100/objectif))}
     ${ajd<objectif&&opts.reste?`<button data-suite-mot>Apprendre un mot · encore ${Math.min(opts.reste,objectif-ajd)}</button>`:`<small>${ajd>=objectif?'Objectif atteint':'Tous les mots sont appris'}</small>`}</div>`:''}
