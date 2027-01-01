@@ -9,8 +9,8 @@ const nb=n=>n==null?'—':n.toLocaleString('fr-FR');
 const diff=(a,b)=>a==null||b==null?'—':(a>b?'+':'')+nb(a-b);
 const barre=n=>`<span class="jauge"><i style="width:${n}%"></i></span>`;
 const onglets=(liste,cle,actif,label)=>`<div class="onglets" role="group" aria-label="${label}">${Object.entries(liste).map(([k,t])=>`<button data-${cle}="${k}" aria-pressed="${actif===k}">${t}</button>`).join('')}</div>`;
-const onglet=t=>onglets({rang:'Maîtrise',graph:'Progrès',guide:'Rangs',classes:'Profils'},'onglet',t,'Mon profil');
-const titre=G=>SOLO.profils[G.solo.identite.id]?.[0]||'Profil en découverte';
+const onglet=t=>onglets({rang:'Maîtrise',graph:'Progrès',guide:'Rangs',classes:'Classes'},'onglet',t,'Mon profil');
+const titre=G=>SOLO.profils[G.solo.identite.id]?.[0]||'Classe à découvrir';
 const stade=n=>n<10?'':n<30?'Cuivre':n<60?'Argent':n<100?'Or':'Platine';
 function signature(G){
   return `<button class="signature" data-profil="rang">${blason(G.r,G.solo.total.div)}<span><small>${titre(G)}</small><b>${G.rang}</b></span><span class="ouvrir">Mon profil ›</span></button>`;
@@ -97,22 +97,22 @@ function profils(G,s,libelles){
     const z=G.D.get(k);
     return [libelles[k],z.n+z.ex+z.long+z.cas];
   }).sort((a,b)=>b[1]-a[1]);
-  const clarte=['Ton groupe le plus approfondi donne ton profil.','Une notion rapporte une marque quand tu l’apprends, une autre quand tu l’expliques et une troisième quand tu la retrouves après 21 jours. Un cas pratique réussi ajoute une marque.','En cas d’égalité, le premier groupe affiché passe devant. Polymathe prend la priorité dès que tu es Compétent dans un domaine de chacune des six familles.'];
+  const clarte=['Le groupe que tu approfondis le plus détermine ta classe.','Une notion rapporte une marque quand tu l’apprends, une autre quand tu l’expliques et une troisième quand tu la retrouves après 21 jours. Un cas pratique réussi ajoute une marque.','En cas d’égalité, le premier groupe affiché passe devant. Polymathe prend la priorité dès que tu es Compétent dans un domaine de chacune des six familles.'];
   return `<section class="profils">
-    ${repere(i===id?'Ton profil actuel':'Aperçu du profil',indice(i)+' / 05')}
+    ${repere(i===id?'Ta classe actuelle':'Aperçu de la classe',indice(i)+' / 05')}
     <div class="portrait">
       ${plan(icone(i))}
-      <button data-classe="${(i+4)%5}" aria-label="Profil précédent">‹</button>
-      <button data-classe="${(i+1)%5}" aria-label="Profil suivant">›</button>
+      <button data-classe="${(i+4)%5}" aria-label="Classe précédente">‹</button>
+      <button data-classe="${(i+1)%5}" aria-label="Classe suivante">›</button>
     </div>
     <div class="legende-rang"><h2>${nom}</h2><p>${desc}</p></div>
     <div class="affinites">${SOLO.profils.map(([t],j)=>`<button data-classe="${j}" aria-pressed="${i===j}">
-      ${icone(j)}<span>${t}${j===id?'<small>Ton profil</small>':''}</span>
+      ${icone(j)}<span>${t}${j===id?'<small>Ta classe</small>':''}</span>
       <b>${j===4?large+' / 6':nb(poids[j])}</b></button>`).join('')}</div>
     <section class="repartition">${repere(nom,i===4?'Familles':'Marques')}
       ${lignes.map(([d,n])=>`<div><span>${d}</span>${i===4?'':barre(100*n/Math.max(1,poids[i]))}<b>${n}</b></div>`).join('')}
     </section>
-    <details class="dt"><summary>Comment mon profil évolue</summary>${clarte.map(t=>`<p>${t}</p>`).join('')}</details>
+    <details class="dt"><summary>Comment ma classe évolue</summary>${clarte.map(t=>`<p>${t}</p>`).join('')}</details>
   </section>`;
 }
 function maitrise(G,s,options){
@@ -132,8 +132,8 @@ function maitrise(G,s,options){
     ${action}
   </section>
   <button class="identite" data-onglet="classes">
-    ${plan(icone(profil<0?4:profil))}
-    <span><small>Spécialité</small><b>${titre(G)}</b>${profil<0?'Les cinq profils':SOLO.profils[profil][1]}</span><strong>›</strong>
+    ${profil<0?`<span class="apercu-classes">${SOLO.profils.map((_,i)=>icone(i)).join('')}</span>`:plan(icone(profil))}
+    <span>${profil<0?'<b>Les cinq classes</b>Découvre celle qui te correspond.':`<small>Classe</small><b>${titre(G)}</b>${SOLO.profils[profil][1]}`}</span><strong>›</strong>
   </button>
   <section class="forme"><div class="tete"><h2>Forme du moment</h2><b>${forme==null?'—':forme+' %'}</b></div>
     ${barre(forme||0)}<p>${z.vues?z.aJour+' sur '+z.vues+' cartes déjà révisées sont réussies et encore à jour.':'Tes premières révisions donneront une mesure.'}</p>

@@ -2,7 +2,28 @@
 
 Ce fichier est le rendez-vous commun de Claude et Codex. Lis-le avec `AGENTS.md` et `app/AGENTS.md`. Avant de commencer une tâche, indique ici le but, la branche de départ, les étapes prévues, les vérifications et ce qui doit rester intact. Pendant le travail, distingue ce qui est fait de ce qui reste. Avant de passer la main, ajoute les résultats, le prochain geste et les liens utiles. Ne note aucune donnée personnelle.
 
-## Reprise visuelle de la PR 4
+## Maître et les cinq classes · PR 4
+
+Départ sur `progression-solo` à `a2335d9`. Rendre sa hauteur au dernier rang et donner à chaque classe un emblème qu’on reconnaît dans la liste. Conserver les cinq autres monuments, les règles, les points, le stockage, les accès Claude et les maquettes.
+
+### Avant les dessins
+
+1. **Maître**. La rotonde porte une coupole nervurée sur un seul axe vertical et les pierres indigo du socle s’allument avec la division. Format Figure. Le socle, ses quatre pierres, les deux marches, le mur circulaire, les baies, les colonnes avec plinthes, fûts et chapiteaux, les anneaux de corniche, les nervures et le lanternon se superposent du bas vers le haut.
+2. **Stratège**. Un cavalier d’échecs de profil sur un champ à pans coupés représente le coup préparé à l’avance.
+3. **Architecte**. Un compas ouvert dans un hexagone représente la précision d’une construction.
+4. **Chercheur**. Trois orbites autour d’un noyau dans un anneau gradué évoquent l’étude de la matière.
+5. **Créateur**. Une plume de stylo entre deux ailes représente une idée qui prend forme.
+6. **Polymathe**. Un livre ouvert sous une étoile à six branches réunit les six familles de disciplines.
+
+Les cinq emblèmes sont fixes. Les flèches changent la classe examinée et ses statistiques, sans modifier la classe acquise. Contrôler les silhouettes en petit et en grand, en clair et sombre, puis les gestes et les dimensions à 320 et 390 pixels. Relancer les contrôles du dépôt, revoir les images, actualiser la galerie et la PR 4 sans fusion ni publication privée.
+
+### Où reprendre
+
+Les nouveaux dessins sont dans la [galerie](docs/progression/README.md). [Comparer Maître et voir les cinq emblèmes](docs/progression/emblemes.png). L’onglet s’appelle désormais Classes. Sans classe acquise, la page Maîtrise montre les cinq emblèmes. La comparaison des vingt autres divisions ne montre aucune différence de rendu en clair ou en sombre. Les 74 contrôles du navigateur passent, ainsi que `solo.js` et `verif.js`. Les essais complémentaires passent sur les 24 divisions, les cinq classes et tous les domaines à 320 et 390 pixels.
+
+**Claude**, utilise le dernier commit de la [PR 4](https://github.com/LRZGG/declic/pull/4) pour la relecture. Sur iPhone, vérifie la coupole en petit, le passage d’une classe à l’autre et l’état initial sans classe. Reprends ensuite les consignes de mise à jour privée dans la section Progression solo. Ne fusionne rien.
+
+## Première reprise visuelle de la PR 4 à `a2335d9`
 
 Branche `progression-solo`, depuis `83d44c4`. Le premier dessin des écussons a été jugé trop enfantin. Les pictogrammes des cinq profils manquaient de détail et la page de profil de cohérence.
 

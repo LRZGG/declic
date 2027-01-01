@@ -129,14 +129,14 @@ Les exemples sur les agents IA sont des scénarios pédagogiques. Le texte acces
 
 ## Progression solo
 
-La branche `progression-solo` part de `theorie-des-jeux` à `ab421f1`. Elle ne reprend pas la PR 3. La [galerie](docs/progression/README.md) montre les 24 divisions, les cinq profils, la maîtrise et les graphiques avec des données fictives.
+La branche `progression-solo` part de `theorie-des-jeux` à `ab421f1`. Elle ne reprend pas la PR 3. La [galerie](docs/progression/README.md) montre les 24 divisions, les cinq classes, la maîtrise et les graphiques avec des données fictives.
 
 ### Ce que voit le joueur
 
 - La séance conserve les cubes et Explorer. Toucher le monument ouvre le profil. Le rang global et le rang de chaque domaine ont les mêmes six titres et les mêmes quatre divisions, de IV à I. Une division peut être franchie d’un coup si plusieurs conditions sont remplies ensemble.
 - Les points font monter le niveau sans plafond. Chaque dizaine franchie fête un palier. Le cadre du niveau passe au cuivre à 10, à l’argent à 30, à l’or à 60 et au platine à 100.
 - La forme compte les cartes déjà révisées dont la dernière note est au moins 3 et l’échéance à venir. Une dégradation ne retire jamais un titre. Cette proportion ne prédit pas une probabilité de réponse juste.
-- Le Stratège, l’Architecte, le Chercheur et le Créateur suivent les domaines les plus approfondis. Le Polymathe prime quand les six familles comptent chacune un domaine au moins Compétent. Les critères et les scores par groupe sont visibles dans Profils.
+- Le Stratège, l’Architecte, le Chercheur et le Créateur suivent les domaines les plus approfondis. Le Polymathe prime quand les six familles comptent chacune un domaine au moins Compétent. Les critères et les scores par groupe sont visibles dans Classes.
 - Le graphique sur l’accueil compare les semaines du lundi au dimanche. Toucher une date montre les valeurs, l’écart et, dans Progrès, les noms des mots appris. L’objectif local vaut un mot par défaut, au choix 1, 2, 3 ou 5. Le pointillé représente l’objectif actuel et ne reconstitue pas les objectifs passés. Le raccourci permet d’apprendre le mot suivant.
 - Dans Progrès, comparer aussi les mois et la meilleure semaine terminée pour les points, mots appris, leçons apprises, cartes révisées, explications justes et rappels longs. Les totaux ne comparent que les dates communes, jusqu’au jour courant ou au dernier jour du mois le plus court. Les jours futurs et les jours avant le début de l’historique sont absents. Le record de réussite exige cinq révisions dans une semaine terminée. Les jours sans action après le début connu comptent pour zéro.
 
@@ -175,10 +175,20 @@ Par domaine, les seuils de notions restent ceux de `marches`. Compétent demande
 - Les dates de rappel long ne sont suivies précisément qu’à partir de cette version. Les anciennes cartes sans journal complet gardent le calcul historique de points de Déclic. Les réponses aux cartes retournées restent autoévaluées. Les promotions et les cas sont corrigés par l’application. Les explications libres dépendent du prof Claude comme avant.
 - Safari sur un vrai iPhone, la version privée et les conflits de saisie simultanée sur deux appareils restent à vérifier. Les objectifs quotidiens sont propres à chaque appareil. Aucune nouvelle dépendance, aucun nouvel accès externe. Les identifiants, les deux styles de maquettes et `note4` sont conservés.
 
-### Reprise visuelle des rangs et des profils
+### Première reprise visuelle des rangs et des profils à `a2335d9`
 
 - Dans `app/insignes.js`, les six monuments reprennent le trait fin et les volumes du Labo. On reconnaît le rang à sa silhouette et la division au nombre de pierres indigo sur le socle. Le chiffre romain reste lisible sur petit écran.
 - Les cinq illustrations montrent un échiquier, un pont, une lunette, une presse et des livres avec une boussole et un compas. L’onglet Profils indique ce qui a compté pour chaque spécialité. Les flèches permettent de toutes les explorer sans modifier celle obtenue.
 - Dans `app/index.html`, `app/profil.js` et `app/profil.css`, Maîtrise réunit le rang, les conditions de promotion, la prochaine action et la spécialité. La forme et le niveau viennent ensuite. Rangs et Profils ont chacun leur galerie. [Voir les captures](docs/progression/README.md).
 - Cette retouche conserve le barème de `83d44c4`, le stockage, les identifiants, les anciennes maquettes et les accès à Claude. Aucun changement de moteur.
 - Les contrôles de la section précédente ont été relancés. Le test de navigation parcourt aussi les profils du Polymathe au Stratège. Un essai complémentaire sous Chromium a parcouru les 24 divisions, les cinq profils et tous les domaines à 320 et 390 pixels dans les deux thèmes. Les captures ont été relues. La vérification sur un vrai iPhone et la mise à jour de l’artefact privé restent à faire par Claude.
+
+### Maître et emblèmes de classe
+
+[Avant et après](docs/progression/emblemes.png) · [Maître I en mode sombre](docs/progression/collection.png) · [Les classes dans le profil](docs/progression/specialite.png)
+
+- Le fronton de Maître masquait une partie de la colonnade. Le dessin appliquait aussi l’inclinaison du socle à la coupole. La nouvelle rotonde garde les anneaux horizontaux, avec une travée entre chaque paire de colonnes visibles. Une comparaison des images des cinq autres rangs, dans les quatre divisions et les deux thèmes, n’a détecté aucun pixel modifié.
+- Dans Mon profil, l’onglet Classes réunit cinq emblèmes de face. Chaque silhouette encadre un motif clair sur fond indigo. Le cavalier représente le Stratège, le compas l’Architecte, l’atome le Chercheur, la plume ailée le Créateur et le livre surmonté de six rayons le Polymathe. Les six rayons rappellent les six familles à approfondir.
+- Tant qu’aucune classe n’est acquise, Maîtrise montre les cinq emblèmes ensemble. Auparavant, le dessin par défaut suggérait que le joueur était déjà Polymathe. Les noms internes, le calcul des classes, les points, le stockage et les accès à Claude restent les mêmes.
+- `outils/solo.js` vérifie que les cinq SVG sont distincts. `outils/navigateur.py` contrôle les cinq vignettes et le changement d’emblème du Polymathe au Stratège. L’essai complémentaire a parcouru les 24 divisions, les cinq classes et les domaines aux deux largeurs dans les deux thèmes. Contrôle du compte sans classe sur données fictives. Les essais locaux utilisent Chromium. Safari sur iPhone et l’artefact privé restent à vérifier.
+- Les commandes `node outils/solo.js`, `node outils/verif.js --liste`, `node outils/verif.js` et `python3 outils/navigateur.py` passent. La liste reste inchangée. Les 74 contrôles du navigateur sont réussis et les captures ont été relues.

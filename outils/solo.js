@@ -90,3 +90,11 @@ verifie('24 dessins, titres et divisions',()=>{
     const svg=w.INSIGNES.blason(r,d);assert.ok(svg.includes('<svg'));assert.ok(!/undefined|NaN/.test(svg));
   }
 });
+verifie('Cinq emblèmes de classe distincts',()=>{
+  const dessins=SOLO.profils.map((_,i)=>w.INSIGNES.icone(i));
+  assert.equal(new Set(dessins).size,5);
+  for(const dessin of dessins){
+    assert.ok(dessin.startsWith('<svg'));
+    assert.ok(!/undefined|NaN|Infinity/.test(dessin));
+  }
+});

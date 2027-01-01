@@ -18,11 +18,19 @@ main:has(.profil-titre),main:has(.accueil-solo){padding-top:12px;gap:14px}
  --indigo:light-dark(#3545c9,#8496ff);--azur:light-dark(#c2caff,#44539c);
  --halo:light-dark(#dee2f480,#02071670);display:block;width:100%;height:auto;
 }
+.symbole{
+ --fond-email:light-dark(#111a3d,#11152d);--email:light-dark(#273775,#243372);
+ --lapis:light-dark(#5068ed,#7289ff);--acier:light-dark(#8192c0,#90a2d2);
+ --argent:light-dark(#c9d4f4,#c3cfee);--reflet:light-dark(#fff,#f8faff);
+}
+.identite .dessin-plan .symbole{width:80%;max-width:110px}
 .signature,.identite{display:grid;grid-template-columns:58px 1fr auto;align-items:center;text-align:left;gap:12px;padding:5px 0 11px;border:0;border-bottom:1px solid var(--line);border-radius:0;margin-bottom:6px}
 .signature span,.identite span{display:grid}
 .signature small{font-size:14px;color:var(--mute);font-weight:400}
 .signature .ouvrir{color:var(--encre);font-size:15px}
 .identite{grid-template-columns:37% 1fr auto;border-block:1px solid var(--line);padding:17px 0;margin:6px 0}
+.identite .apercu-classes{display:flex;flex-wrap:wrap;justify-content:center;gap:0}
+.apercu-classes .symbole{width:33%}
 .identite strong{font-size:23px;color:var(--encre);font-weight:400}
 .identite span{gap:4px;font-size:15px;color:var(--mute);font-weight:400}
 .identite b{font:700 23px/1.12 "Familjen Grotesk",system-ui,sans-serif;color:var(--ink)}
@@ -93,13 +101,13 @@ main:has(.profil-titre),main:has(.accueil-solo){padding-top:12px;gap:14px}
 .plan-rang.legende-rang h2{font-size:23px;margin-top:6px}
 .portrait{display:grid;grid-template-columns:1fr;place-items:center;position:relative}
 .portrait .dessin-plan{width:100%;padding:6px 0}
-.portrait .symbole{width:73%;max-width:300px;animation:sceau .3s ease both}
+.portrait .symbole{width:53%;max-width:212px;animation:sceau .3s ease both}
 .portrait button{position:absolute;top:calc(50% - 23px);width:42px;height:46px;min-height:44px;font:400 32px/1 system-ui;padding:0;border:0;color:var(--encre);left:-6px}
 .portrait button:last-child{left:auto;right:-6px}
 .profils>.legende-rang{text-align:center;margin:0 0 7px}
 .profils h2{font-size:29px;letter-spacing:-.03em;margin-bottom:5px}
 .affinites{display:grid;border-top:1px solid var(--line)}
-.affinites button{display:grid;grid-template-columns:60px 1fr auto;gap:14px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 10px 9px 6px;font-size:17px}
+.affinites button{display:grid;grid-template-columns:46px 1fr auto;gap:14px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 10px 9px 6px;font-size:17px}
 .affinites button[aria-pressed=true]{background:var(--soft);box-shadow:inset 2px 0 var(--encre);color:var(--encre)}
 .affinites small{display:block;font-size:14px;color:var(--mute);font-weight:400}
 .repartition>div:not(.repere-plan){display:flex;align-items:center;gap:12px;font-size:15px}
