@@ -135,7 +135,9 @@ main:has(.fi){padding-bottom:330px}
 <script src="theorie.js"></script>
 <link rel="stylesheet" href="profil.css">
 <link rel="stylesheet" href="flash.css">
+<link rel="stylesheet" href="calendrier.css">
 <script src="flash.js"></script>
+<script src="calendrier.js"></script>
 <script src="solo.js"></script>
 <script src="insignes.js"></script>
 <script src="cas.js"></script>
@@ -385,6 +387,7 @@ function jour(){const d=duesDe(),nm=d.filter(c=>c.mo).length,mj=motDuJour(),s=su
   ${heros()}
   <div class="depart-flash">${n||s||mj?`<button class="go" id="a">${n||mj?'Commencer la séance':auj?'Encore une notion':'Commencer la séance'}</button>`:''}
   <button id="flash">${FLASH.symbole}Flash</button></div>
+  <div id="calendrier">${CALENDRIER.html(partie(),donneesCal(true))}</div>
   <div id="comparaison">${PROFIL.graphe(partie(),V,donneesGraph(true))}</div>
   ${quetesH()}
   <h2>Au programme</h2>
@@ -394,7 +397,7 @@ function jour(){const d=duesDe(),nm=d.filter(c=>c.mo).length,mj=motDuJour(),s=su
   ${activite()}
   <div><details class="dt"><summary>Apprendre autre chose</summary><form class="stack" id="g"><p class="mute">Claude écrit une notion à ton niveau. Il peut se tromper, donc vérifie ce qui te surprend.</p><input id="gs" maxlength="200" aria-label="Ce que tu veux comprendre" placeholder="Par exemple : l'attention, H-JEPA"><button id="gb">Créer la notion</button><p class="err" id="ge" role="alert"></p></form></details>
   <details class="dt"><summary>Mon niveau</summary><div class="stack"><p>Maths : ${meta().niv.m} sur 4. ${PISTE.c} : ${meta().niv.c} sur 4.</p><button class="lien" id="rt">Refaire le test de niveau</button><p class="mute">${sauve==='compte'?'Enregistré dans ton compte, donc pareil sur ton téléphone et ton ordi.':'Enregistré sur cet appareil pour l\'instant.'}</p></div></details></div>`,
-  {flash:()=>go('flash'),a:()=>n?revise(1):mj?go('mot',{id:mj.id}):ouvre(s.id),rt:lanceTest,te:bascule,jo:()=>go('journal'),hc:()=>go('cristal')});montre3($('ch'),1);chiffre();activeGraph(true);chaque('q',i=>vaQuete(quetes()[+i]));
+  {flash:()=>go('flash'),a:()=>n?revise(1):mj?go('mot',{id:mj.id}):ouvre(s.id),rt:lanceTest,te:bascule,jo:()=>go('journal'),hc:()=>go('cristal')});montre3($('ch'),1);chiffre();activeGraph(true);activeCal(true);chaque('q',i=>vaQuete(quetes()[+i]));
   $('g').onsubmit=e=>{e.preventDefault();genere($('gs').value.trim())}}
 const solide=id=>{const c=all('card').filter(c=>c.p===id);return c.length>0&&c.every(x=>x.S>=21)};
 /* où en est une notion, et pourquoi */
@@ -579,6 +582,13 @@ function donneesGraph(mini){
   const liste=motsTous();
   return {mini,esc,objectif:objectif(),noms:new Map(liste.map(m=>[m.id,m.fr])),reste:liste.filter(m=>!appris(m.id)).length};
 }
+const donneesCal=mini=>({mini,esc,annee:V.annee,choisi:V.jourCal,noms:new Map(motsTous().map(m=>[m.id,m.fr])),retiens:d=>{V.jourCal=d}});
+function activeCal(mini){
+  const b=$('calendrier');
+  if(!b)return;
+  CALENDRIER.branche(b,partie(),donneesCal(mini),an=>{V.annee=an;delete V.jourCal;b.innerHTML=CALENDRIER.html(partie(),donneesCal(mini));activeCal(mini)});
+  b.querySelectorAll('[data-profil]').forEach(x=>x.onclick=()=>go('espace',{onglet:x.dataset.profil}));
+}
 function activeGraph(mini){
   const maj=(cle,v)=>{
     const y=scrollY,x=app.querySelector('.histogramme')?.scrollLeft||0;
@@ -642,7 +652,7 @@ function espace(){
   vue(`<div class="tete"><button class="lien" id="retour">‹ ${V.retour==='cristal'?'Explorer':'Séance'}</button>
     <h1 class="profil-titre">Mon profil</h1><button class="ico" id="te" aria-label="Changer le thème">${sombre()?SOLEIL:LUNE}</button></div>
     ${PROFIL.onglet(onglet)}
-    ${onglet==='graph'?PROFIL.graphe(G,V,donneesGraph(false)):onglet==='guide'?PROFIL.galerie(G,V):onglet==='classes'?PROFIL.profils(G,V,Object.fromEntries(domaines.map(([k,t])=>[k,esc(t)]))):PROFIL.maitrise(G,V,{action,domaines,esc})}`,
+    ${onglet==='graph'?`<div id="calendrier">${CALENDRIER.html(G,donneesCal(false))}</div>`+PROFIL.graphe(G,V,donneesGraph(false)):onglet==='guide'?PROFIL.galerie(G,V):onglet==='classes'?PROFIL.profils(G,V,Object.fromEntries(domaines.map(([k,t])=>[k,esc(t)]))):PROFIL.maitrise(G,V,{action,domaines,esc})}`,
     {te:bascule,retour:()=>go(V.retour||'jour'),promotion:faire,consolider:revoir});
   chaque('onglet',(onglet,b)=>{
     const selection=b.classList.contains('voir-plan')?{apercu:Math.max(0,z.r),division:z.div}:b.classList.contains('identite')?{classe:undefined}:{};
@@ -654,7 +664,7 @@ function espace(){
       const y=cle==='classe'&&b.closest('.affinites')?0:scrollY;
       V[attr]=+k;espace();scrollTo(0,y);
     });
-  if(onglet==='graph')activeGraph(false);
+  if(onglet==='graph'){activeGraph(false);activeCal(false)}
 }
 function lanceEpreuve(d,niveau){
   const cas=niveau==='cas',z=partie().D.get(d)||partie().solo.total;

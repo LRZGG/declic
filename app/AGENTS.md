@@ -48,6 +48,7 @@ Une idée tirée d'un livre porte aussi `liv` (titre, auteur, année) et `sol` :
 
 - Depuis Séance, `flash.js` et `flash.css` proposent Quiz, Lecture et Visuel. Le branchement de `index.html` fournit les fiches, le mot du jour et les aperçus fixes du Labo. Garder les boutons accessibles au pouce, sans chrono ni saisie.
 - La clé locale `declic-flash-1` conserve le mode, la date locale, les identifiants déjà présentés dans l’ordre et la prochaine forme du quiz. Un seul historique pour les trois modes. Aucun point, aucune écriture de révision ni de série. Tester avec `node outils/flash.js` et `python3 outils/flash.py`.
+- `calendrier.js` et `calendrier.css` dessinent le calendrier bleu de Séance et de Progrès. Ils lisent `partie().historique` et n’écrivent rien. Une case vaut les points du jour, avec des paliers à 1, 10, 30 et 60. Un seul bleu, du pâle au fort. Les jours avant le début ou à venir restent en contour.
 
 ## Le jeu
 

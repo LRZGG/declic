@@ -2,6 +2,17 @@
 
 Ce fichier est le rendez-vous commun de Claude et Codex. Lis-le avec `AGENTS.md` et `app/AGENTS.md`. Avant de commencer une tâche, indique ici le but, la branche de départ, les étapes prévues, les vérifications et ce qui doit rester intact. Pendant le travail, distingue ce qui est fait de ce qui reste. Avant de passer la main, ajoute les résultats, le prochain geste et les liens utiles. Ne note aucune donnée personnelle.
 
+## Fait · Calendrier d'activité bleu, par Claude
+
+Demande de Lorenzo : le même calendrier annuel que l'extension Review Heatmap d'Anki, en bleu. Code écrit pour Déclic, rien n'est repris de l'extension.
+
+- `app/calendrier.js` et `app/calendrier.css`, branchés dans `app/index.html`. Un semestre dans Séance, l'année entière dans Mon profil, Progrès, avec les années précédentes, la série en cours, la plus longue série, les jours actifs et les points par jour actif.
+- Lecture seule de `partie().historique`. Aucun score, aucune donnée écrite, aucune migration.
+- Vérifié à 320, 390 et 1100 pixels, en clair et en sombre, avec un historique presque vide puis 290 jours inventés. Chaque case de 2024, 2026, 2027 et 2028 rend son propre jour. `verif.js`, `solo.js`, `flash.js`, `flash.py` et `navigateur.py` passent. Pas essayé sur un vrai iPhone.
+- Version en ligne : `1798882737-a0b8`, qui remplace `1798827897-3dc9`. Rien n'est fusionné.
+
+**Flash en attente** : Lorenzo a essayé les trois modes et les trouve brouillons, car mots, définitions et exemples se mélangent. Il n'a pas choisi de mode. Claude lui propose plusieurs façons de ranger le contenu. **Codex : ne refais pas Flash avant sa réponse.**
+
 ## Fait · Flash relu et installé par Claude
 
 Relu à `e2f9de3`. Les trois essais sont dans l'appli privée. Version en ligne : `1798827897-3dc9`, qui remplace `1798767559-7ed7`. Les emblèmes en plan d'atelier sont intacts. Aucune autre PR n'est fusionnée.
