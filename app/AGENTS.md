@@ -2,6 +2,8 @@
 
 Pour tout assistant qui modifie cette appli. Lorenzo s'en sert sur iPhone pour apprendre. Lis ce fichier avant de toucher à quoi que ce soit.
 
+Avant de commencer, lis et actualise `../POINT_DE_REPRISE.md` à la racine du dépôt. Note le plan, les vérifications et ce qui reste à faire pour le prochain assistant. Le plan du projet reste hors de l’appli.
+
 ## La règle numéro un
 
 Un mot n'est jamais ajouté à moitié. Chaque mot arrive avec, dans la même mise à jour :
@@ -35,18 +37,29 @@ Une idée tirée d'un livre porte aussi `liv` (titre, auteur, année) et `sol` :
 ## Où sont les choses
 
 - `index.html` : l'appli. `arbre.js` : icônes, domaines, planches
-- `mots.js`, `pq.js`, `plus.js`, `idees.js`, `horizons.js`, `livres.js`, `classiques.js` : les fiches. Un nouveau lot va dans un nouveau fichier, chargé dans `index.html` après les autres
+- `mots.js`, `pq.js`, `plus.js`, `idees.js`, `horizons.js`, `livres.js`, `classiques.js`, `jeux.js`, `theorie.js` : les fiches. Un nouveau lot va dans un nouveau fichier, chargé dans `index.html` après les autres
 - `mots/` : une maquette par mot. `usine.js`, `machines.css` : le moteur des maquettes
 - Un nouveau domaine se déclare à trois endroits : `window.CATS`, `DOM` et `PLACE` (`arbre.js`), et la liste des catégories dans `nouveauMot` (`index.html`)
 - Les catégories se replient partout avec `pli()` et `plis()` : fondu, hauteur animée, état gardé sur l'appareil. Toute nouvelle longue liste passe par là
 - Le journal est automatique, il n'a rien à cocher. `trace()` écrit dans `jr_AAAAMMJJ_…` : l = lu, r = cartes révisées, b = dont justes, m = maquette touchée, x = verdict de son explication. `suivi(id)` rassemble tout pour un mot ou une leçon
 - Le mot du soir et les mots qu'il ajoute lui-même vivent dans la base, pas dans les fichiers : `mot_…`, `mach_…` et `mm_…` qui relie les deux
 
+## Flash
+
+- Depuis Séance, `flash.js` et `flash.css` proposent Quiz, Lecture et Visuel. Le branchement de `index.html` fournit les fiches, le mot du jour et les aperçus fixes du Labo. Garder les boutons accessibles au pouce, sans chrono ni saisie.
+- La clé locale `declic-flash-1` conserve le mode, la date locale, les identifiants déjà présentés dans l’ordre et la prochaine forme du quiz. Un seul historique pour les trois modes. Aucun point, aucune écriture de révision ni de série. Tester avec `node outils/flash.js` et `python3 outils/flash.py`.
+- `calendrier.js` et `calendrier.css` dessinent le calendrier bleu de Séance et de Progrès. Ils lisent `partie().historique` et n’écrivent rien. Une case vaut les points du jour, avec des paliers à 1, 10, 30 et 60. Un seul bleu, du pâle au fort. Les jours avant le début ou à venir restent en contour.
+
 ## Le jeu
 
-- `jeu.js` : toutes les règles (points, niveau, rangs, série et jokers, fantôme, paris, combo, boss, badges) et les six directions du dessin (`FAM`, `RANGES`). Tout se calcule à partir du journal, des cartes et des notions apprises. On ne gagne des points qu'en apprenant vraiment
+- `jeu.js` calcule le niveau, les points, la série, les jokers, les paris, le combo, les badges et les six directions du dessin. `solo.js` calcule les preuves, les promotions, les profils et les périodes comparées. Vérifier les règles avec `node outils/solo.js`
+- `profil.js` et `profil.css` affichent Maîtrise, Progrès, Rangs et Classes. `insignes.js` dessine les six monuments et les cinq emblèmes de classe. Maître garde sa rotonde droite sur le socle en perspective. Lorenzo a choisi les emblèmes de classe en plan d'atelier : contour propre à chaque classe, vue à gauche de l'axe, coupe hachurée à droite, avec les encres des monuments. `icone(i, true)` donne la version pour moins de 60 pixels, aux traits épais, à la coupe pleine et sans axes. Ne reviens pas aux blasons bleu nuit et argent. Sans classe acquise, montrer les cinq ensemble. Chaque division allume une pierre indigo du socle. Garder les gris, les traits fins et le fond de plan sur les grandes illustrations. Dans `cas.js`, chaque domaine a un cas pratique inédit, la bonne réponse en premier, deux autres réponses et une explication. Compléter le cas et le groupe de profil à chaque nouveau domaine
 - Ce qu'il aime : voir les chiffres monter. Le score roule (`roule`), les petits nombres comptent (`data-cu`), un niveau ou un rang gagné se fête (`fete`). Ne jamais afficher un nombre inventé
-- Une seule échelle de rangs, choisie par lui : Novice, Débutant avancé, Compétent, Performant, Expert, Maître. Les quatre premiers viennent du nombre de notions, Expert et Maître d'un boss battu, et ils ne se perdent pas
+- Une seule échelle de rangs pour le profil global et les domaines. Novice, Débutant avancé, Compétent, Performant, Expert, Maître. Chaque titre a quatre divisions de IV à I. Les rangs acquis restent. La forme mesure les cartes réussies et encore à jour parmi les cartes déjà révisées
+- Garder le barème historique. Les nouvelles notions apprises portent `solo:1` dans `mt` et `pt`. Les anciennes servent de plancher pour les titres. `soloG` et `soloM` distinguent les premières victoires obtenues avec les nouvelles règles. Les anciens boss restent acquis
+- Dans le journal, `b5` compte les réponses au nouveau tarif, `m2` marque une manipulation au nouveau tarif, `sr` une erreur répétée sans point, `val` la meilleure explication du jour en points et `lointain` les rappels réussis après au moins 21 jours. `report` répartit les pertes sur les prochains paris gagnés. `_c` garde la série de bonnes réponses du jour dans `suite` avec `instant`. Ne pas confondre avec la série de jours
+- `_grade_…` garde le meilleur rang acquis, `_oral_…` la promotion réussie et `_cas_…` le cas validé. `_bossQ_…` limite le gain par position de question et type de boss. Les champs sont facultatifs. Ne pas recalculer les anciens gains avec les nouveaux tarifs
+- Le graphique somme les journées locales communes, distingue zéro et historique absent et sépare mots et leçons. L’objectif de mots se règle dans Progrès. Il est local dans `declic-look.objectif`, sans prime
 - Les boss (`boss()`, `epreuve()`) : `boss_<domaine>` dans la base, g = Expert, m = nombre de boss finaux gagnés, p = jour de la dernière défaite. C'est l'appli qui juge
 - Les quêtes : trois par jour, gardées dans `qj`. Les primes sont notées dans le journal sous `_q0`, `_q1`, `_q2`, `_qt`. Une entrée du journal qui commence par `_` n'est pas une notion
 - Dans l'appli, on dit « Explorer », jamais « cristal » : il trouve le mot nul
@@ -61,5 +74,6 @@ Une idée tirée d'un livre porte aussi `liv` (titre, auteur, année) et `sol` :
 2. Teste chaque maquette aux valeurs extrêmes, et regarde le dessin
 3. Ouvre l'arbre, le Labo et les Cartes à 390 et 320 pixels, en clair et en sombre
 4. Ne touche jamais à ses données : notes, cartes, progression
-5. Mets à jour la tâche planifiée « Mot du jour Déclic » : la liste des mots déjà pris et les domaines. Sinon elle risque de reproposer un mot
-6. L'appli reste privée. Ne change jamais le partage
+5. Refais `deja-pris.txt` avec `node outils/verif.js --liste`. La tâche du mot du soir le lit pour ne pas reproposer un mot. Un nouveau domaine se signale aussi à Claude, qui l'ajoute dans la tâche
+6. Le mot du soir vit dans la base de Lorenzo, que Codex ne voit pas. S'il porte le même nom qu'un mot des fichiers, `motsTous()` n'en fait qu'une fiche
+7. L'appli reste privée. Ne change jamais le partage

@@ -6,6 +6,7 @@ Une appli pour apprendre : du vocabulaire, des histoires, des maquettes à manip
 
 Puis ouvre http://localhost:8000. Tout reste dans le navigateur. Le prof et la synchronisation ne marchent que dans Claude.
 
+- [Point de reprise pour Claude et Codex](POINT_DE_REPRISE.md)
 - `app/` : l'appli, en HTML, CSS et JavaScript, sans rien à installer
 - `outils/` : les tests
 - `AGENTS.md` : les règles pour tout assistant qui y travaille

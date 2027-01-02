@@ -131,6 +131,17 @@ main:has(.fi){padding-bottom:330px}
 <script src="plus.js"></script>
 <script src="idees.js"></script><script src="horizons.js"></script><script src="livres.js"></script>
 <script src="classiques.js"></script>
+<script src="jeux.js"></script>
+<script src="theorie.js"></script>
+<link rel="stylesheet" href="profil.css">
+<link rel="stylesheet" href="flash.css">
+<link rel="stylesheet" href="calendrier.css">
+<script src="flash.js"></script>
+<script src="calendrier.js"></script>
+<script src="solo.js"></script>
+<script src="insignes.js"></script>
+<script src="cas.js"></script>
+<script src="profil.js"></script>
 <script src="jeu.js"></script>
 <script>
 {
@@ -175,16 +186,17 @@ const points=()=>[...window.POINTS,...all('gen').map(g=>({...g.p,id:g.id,gen:1})
 const restants=()=>points().filter(p=>!su(p.id)&&(p.gen||p.niv>=meta().niv[p.tr]));
 function suivant(){const R=restants();if(!R.length)return null;const ids=new Set(R.map(p=>p.id)),fait=t=>points().filter(p=>p.tr===t&&su(p.id)).length,F={m:fait('m'),c:fait('c')};
   const pret=R.filter(p=>!(p.depend||[]).some(d=>ids.has(d)));return(pret.length?pret:R).sort((a,b)=>(b.gen||0)-(a.gen||0)||a.niv-b.niv||F[a.tr]-F[b.tr])[0]}
-function apprendre(p,x){if(!su(p.id))gagne(JEU.PTS.appris),put('pt_'+p.id,{k:'pt',cr:Date.now(),d:today(),...x}),verifQuetes();
+function apprendre(p,x){queueMicrotask(gardeRangs);if(!su(p.id))gagne(JEU.PTS.appris),put('pt_'+p.id,{k:'pt',solo:1,cr:Date.now(),d:today(),...x}),verifQuetes();
   // toutes les notions d'un niveau sont vues : on passe au suivant
   const m=meta(),niv={...m.niv};while(niv[p.tr]<4&&!window.POINTS.some(q=>q.tr===p.tr&&q.niv===niv[p.tr]&&!su(q.id)))niv[p.tr]++;if(niv[p.tr]!==m.niv[p.tr])put('meta',{...m,niv})}
 function creerNote(t,txt,x){const id='note_'+uid();put(id,{k:'note',t:String(t).trim().slice(0,120)||'Note',b:String(txt||'').trim(),cr:Date.now(),...x});return id}
 
 /* ---- les mots : ceux du fichier, plus un nouveau par jour écrit dans la base (k:'mot') ---- */
-const T=x=>String(x??''),motsTous=()=>{const B=all('mot').filter(m=>m.fr&&m.sens&&Array.isArray(m.choix)).sort((a,b)=>b.cr-a.cr);return[...B,...window.MOTS.filter(m=>!B.some(b=>T(b.fr).toLowerCase()===m.fr.toLowerCase()))]},M_=id=>motsTous().find(m=>m.id===id),appris=id=>{const d=D['mt_'+id];return d&&!d.del?d:null};
+const T=x=>String(x??''),/* un mot du soir déjà présent dans les fichiers ne fait qu'une fiche : pas encore appris, il prend celle des fichiers en gardant sa date et son histoire */
+motsTous=()=>{const F=new Map(window.MOTS.map(m=>[m.fr.toLowerCase(),m])),B=all('mot').filter(m=>m.fr&&m.sens&&Array.isArray(m.choix)).sort((a,b)=>b.cr-a.cr).map(b=>{const n=T(b.fr).toLowerCase(),m=F.get(n);if(!m)return b;F.delete(n);return appris(b.id)?{...b,cat:m.cat}:{...m,k:'mot',d:b.d,cr:b.cr,...(b.hist?{hist:b.hist,hs:b.hs}:{})}});return[...B,...F.values()]},M_=id=>motsTous().find(m=>m.id===id),appris=id=>{const d=D['mt_'+id];return d&&!d.del?d:null};
 const etatM=id=>{const d=appris(id);if(!d)return'non';const L=all('card').filter(c=>c.mo===id);if(L.length&&L.every(c=>c.g>=3&&c.S>=10))return'solide';return d.vd==='juste'?'compris':'partiel'};
 /* le mot du jour : le dernier arrivé le soir et pas encore vu, sinon le suivant de la liste ; rien si un mot a déjà été appris aujourd'hui */
-const motDuJour=()=>{if(all('mt').some(d=>d.d===today()))return null;const L=motsTous().filter(m=>!appris(m.id));return L.find(m=>m.k==='mot'&&m.d)||L.find(m=>m.k!=='mot')||L[0]||null};
+const motDuJour=()=>{if(all('mt').filter(d=>d.d===today()).length>=objectif())return null;const L=motsTous().filter(m=>!appris(m.id));return L.find(m=>m.k==='mot'&&m.d)||L.find(m=>m.k!=='mot')||L[0]||null};
 const vizDe=id=>{const m=M_(id),l=D['mm_'+id];return l&&!l.del&&D[l.mc]&&!D[l.mc].del?()=>Promise.resolve(codeDe(D[l.mc])):m?.viz&&window.MOTS.some(x=>x.viz===m.viz)?()=>fetch('mots/'+m.viz+'.js').then(r=>{if(!r.ok)throw Error();return r.text()}):null};
 
 /* ---- le test de niveau : [piste, niveau, question, bonne réponse, fausses réponses, pourquoi] ---- */
@@ -219,8 +231,53 @@ const melange=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 
 /* ---- le journal : une entrée par jour et par appareil. l : lu, r : cartes révisées, b : dont justes, m : maquette manipulée, x : dernière explication, p : points de paris, n1 b1 n2 b2 : paris tentés et gagnés, z : points en plus (combo, quêtes, boss), c : plus long combo. Une entrée qui commence par _ n'est pas une notion ---- */
 const jrId=()=>{let a='z';try{a=localStorage.getItem('declic-app')||'';if(!a)localStorage.setItem('declic-app',a=Math.random().toString(36).slice(2,6))}catch(e){}return'jr_'+today().replace(/-/g,'')+'_'+a};
-function trace(id,t,v){if(!id)return;const k=jrId(),o=D[k]&&!D[k].del?D[k]:{k:'jr',cr:Date.now(),d:today(),e:{}},e={...(o.e||{})},x={...(e[id]||{})};if(t==='x')x.x=v;else if(t==='p')for(const q in v)x[q]=(x[q]||0)+v[q];else if(t==='z')x.z=(x.z||0)+v;else if(t==='c')x.c=Math.max(x.c||0,v);else x[t]=(x[t]||0)+1;if(t==='r'&&v)x.b=(x.b||0)+1;const Q=JEU.PTS;gagne(t==='x'?Q.x[v]||4:t==='r'?Q.carte+(v?Q.juste:0):t==='p'?v.p:t==='z'?v:t==='c'?0:x[t]===1?t==='l'?Q.lu:Q.maquette:0);e[id]=x;put(k,{...o,e});if(t!=='z')verifQuetes()}
-let jC=[-1];const jours=()=>{if(jC[0]===nD)return jC[1];const M=new Map();for(const j of all('jr')){const m=M.get(j.d)||M.set(j.d,new Map()).get(j.d);for(const[id,x]of Object.entries(j.e||{})){const y=m.get(id)||{};for(const k of['l','r','b','m','p','n1','b1','n2','b2','z'])if(x[k])y[k]=(y[k]||0)+x[k];if(x.x)y.x=x.x;if(x.c)y.c=Math.max(y.c||0,x.c);m.set(id,y)}}jC=[nD,M];return M};
+function trace(id,t,v){
+  if(!id)return;
+  const k=jrId(),o=D[k]&&!D[k].del?D[k]:{k:'jr',cr:Date.now(),d:today(),e:{}};
+  const e={...o.e},x={...e[id]},avant=JEU.valeur(x);
+  if(t==='x'){
+    x.val=Math.max(x.val??(x.x==='juste'?15:JEU.PTS.x[x.x]||0),JEU.PTS.x[v]||4);
+    x.x=v;
+  }else if(t==='p'){
+    for(const q in v)x[q]=(x[q]||0)+v[q];
+  }else if(t==='z')x.z=(x.z||0)+v;
+  else if(t==='c'){x.c=Math.max(x.c||0,v);x.suite=v;x.instant=Date.now()}
+  else if(t==='test'||t==='grade')x[t]=Math.max(x[t]||0,v);
+  else if(t==='cas'){if(!x.cas){x.cas=1;x.z=(x.z||0)+JEU.PTS.cas}}
+  else{
+    if(t==='m'&&!x.m)x.m2=1;
+    x[t]=(x[t]||0)+1;
+    if(t==='r'){
+      if(v.ok){x.b=(x.b||0)+1;x.b5=(x.b5||0)+1}
+      if(v.repete)x.sr=(x.sr||0)+1;
+      if(v.long){
+        x.lointain=(x.lointain||0)+1;
+        x.z=(x.z||0)+JEU.PTS.rappel-JEU.PTS.carte-JEU.PTS.juste;
+      }
+    }
+  }
+  gagne(JEU.valeur(x)-avant);
+  e[id]=x;put(k,{...o,e});
+  if(!['z','grade','test','c'].includes(t))verifQuetes();
+  if(['r','x','cas'].includes(t))queueMicrotask(gardeRangs);
+}
+let jC=[-1];
+function jours(){
+  if(jC[0]===nD)return jC[1];
+  const M=new Map();
+  for(const j of all('jr')){
+    const m=M.get(j.d)||M.set(j.d,new Map()).get(j.d);
+    for(const [id,x] of Object.entries(j.e||{})){
+      const y=m.get(id)||{};
+      for(const k of ['l','r','b','b5','sr','m','p','report','n1','b1','n2','b2','z','lointain'])if(x[k])y[k]=(y[k]||0)+x[k];
+      for(const k of ['val','c','grade','test','cas','m2'])if(x[k])y[k]=Math.max(y[k]||0,x[k]);
+      if(x.x)y.x=x.x;
+      if(x.instant&&(!y.instant||x.instant>y.instant)){y.instant=x.instant;y.suite=x.suite}
+      m.set(id,y);
+    }
+  }
+  jC=[nD,M];return M;
+}
 let cC=[-1];const cartesDe=id=>{if(cC[0]!==nD){const M=new Map();for(const c of all('card'))for(const i of[c.mo,c.p])if(i)(M.get(i)||M.set(i,[]).get(i)).push(c);cC=[nD,M]}return cC[1].get(id)||[]};
 const quand=d=>{if(!d)return'';const n=gap(d,today());return n<=0?'aujourd\'hui':n===1?'hier':n<30?`il y a ${n} jours`:'le '+noon(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})};
 /* tout ce qu'on sait d'un mot ou d'une leçon */
@@ -280,7 +337,7 @@ function schema(h){const on=k=>h==='all'||h===k,B=(k,x,y,w,t,s)=>`<g><rect x="${
 
 /* ---- navigation ---- */
 const IC={labo:'<path d="M9 3h6M10 3v6L4.6 18.4A1.8 1.8 0 0 0 6.2 21h11.6a1.8 1.8 0 0 0 1.6-2.6L14 9V3"/><path d="M7.4 15h9.2"/>',arbre:'<circle cx="12" cy="5" r="2.6"/><circle cx="5" cy="19" r="2.6"/><circle cx="19" cy="19" r="2.6"/><circle cx="12" cy="19" r="2.6"/><path d="M12 7.6v8.8M12 12H5v4.4M12 12h7v4.4"/>',jour:'<path d="M5 3h11l3 3v15H5z"/><path d="M9 3v18M12 9h4M12 13h4"/>',cartes:'<rect x="7" y="3" width="13" height="15" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/>',notes:'<circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="9" r="2.6"/><circle cx="9" cy="18" r="2.6"/><path d="m8.5 6.6 7 1.8M6.7 8.6l1.6 6.8M16.4 11l-5.6 5.2"/>',prof:'<path d="M4 4h16v12H11l-5 4v-4H4z"/><path d="M8 8.5h8M8 11.8h5"/>'};
-function nav(){const n=meta()?dues().length:0,on=['jour','arbre','labo','cartes','notes','prof'].includes(V.v)?V.v:V.v==='boss'?'jour':V.v==='rev'||V.v==='mot'&&V.de?V.de==='arbre'?'arbre':V.de==='labo'?'labo':V.de==='jr'||V.de==='cristal'?'jour':'cartes':'jour';$('nav').hidden=!meta()||V.v==='test'||V.v==='resultat';
+function nav(){const n=meta()?dues().length:0,on=['jour','arbre','labo','cartes','notes','prof'].includes(V.v)?V.v:V.v==='boss'?'jour':V.v==='rev'||V.v==='mot'&&V.de?V.de==='arbre'?'arbre':V.de==='labo'?'labo':V.de==='jr'||V.de==='cristal'?'jour':'cartes':'jour';$('nav').hidden=V.v==='flash'||!meta()||V.v==='test'||V.v==='resultat';
   $('nav').innerHTML=[['jour','Séance'],['arbre','Arbre'],['labo','Labo'],['cartes','Cartes'],['notes','Notes'],['prof','Prof']].map(([v,t])=>`<button data-v="${v}" ${v===on?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[v]}</svg>${t}${v==='cartes'&&n?`<b aria-label="${n} à revoir">${n}</b>`:''}</button>`).join('');
   $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.v))}
 function go(v,x){if(!fab){ctl?.abort();ctl=null}V={v,...x};render();app.firstElementChild?.classList.add('entre');if(v==='cartes'&&V.t==='m'&&V.y)scrollTo(0,my);else scrollTo(0,0)}
@@ -288,7 +345,7 @@ function go(v,x){if(!fab){ctl?.abort();ctl=null}V={v,...x};render();app.firstEle
 function insec(){const w=document.createTreeWalker(app,NodeFilter.SHOW_TEXT);while(w.nextNode()){const t=w.currentNode;if(t.parentElement.closest('pre,code,textarea'))continue;const v=t.data.replace(/ ([:;?!%»€])/g,'\u00a0$1').replace(/« /g,'«\u00a0').replace(/(\d) (?=\d{3}\b)/g,'$1\u00a0').replace(/(\d) (?=(?:m|km|s|ms|h|min|j)\b)/g,'$1\u00a0');if(v!==t.data)t.data=v}}
 function vue(h,on){app.innerHTML=`<main>${h}</main>`;insec();for(const[k,f]of Object.entries(on||{})){if($(k))$(k).onclick=f}}
 const chaque=(a,f)=>app.querySelectorAll(`[data-${a}]`).forEach(b=>b.onclick=()=>f(b.dataset[a],b));
-function render(){if(!meta()&&V.v!=='test')V={v:'intro'};else if(meta()&&V.v==='intro')V={v:'jour'};nav();({intro,test,resultat,jour,arbre,labo,rev,point,cartes,notes,prof,fini,mot,journal,cristal,boss})[V.v]()}
+function render(){if(!meta()&&V.v!=='test')V={v:'intro'};else if(meta()&&V.v==='intro')V={v:'jour'};nav();({intro,test,resultat,jour,flash,arbre,labo,rev,point,cartes,notes,prof,fini,mot,journal,cristal,boss,espace,examen})[V.v]()}
 
 /* ---- test ---- */
 function intro(){vue(`<h1>Comprendre JEPA, en partant de ton niveau</h1>${schema('all')}<p>Voilà où on va. D'abord, 10 questions au plus sur les maths et l'IA, pour savoir par où commencer. Ça s'adapte à tes réponses.</p><div class="feuille"><p class="q">Si tu hésites, réponds « je ne sais pas ».</p><p>Une réponse au hasard fausse le résultat, et tu te retrouves avec des leçons trop dures.</p></div><button class="go" id="a">Commencer le test</button>`,{a:lanceTest})}
@@ -304,10 +361,34 @@ function resultat(){const m=meta(),s=suivant();vue(`<h1>Voilà d'où on part</h1
 const MAXR=12;
 const LUNE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>',SOLEIL='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>';
 const tete=(t,x='')=>`<div class="tete"><h1>${t}</h1><div class="row" style="gap:0;flex-wrap:nowrap">${x}<button class="ico" id="te" aria-label="${sombre()?'Passer en clair':'Passer en sombre'}">${sombre()?SOLEIL:LUNE}</button></div></div>`,bascule=()=>{regle({t:sombre()?'light':'dark'});const y=scrollY;render();scrollTo(0,y)};
+/* Flash utilise les mêmes fiches et les aperçus fixes du Labo. */
+function flash(){
+  FLASH.ouvrir({today,vue,esc,puce:m=>ARBRE.picto(m.ic||'mot'),sortir:()=>go('jour'),
+    donnees:()=>({
+      mots:motsTous(),duJour:motDuJour()?.id,dus:new Set(dues().map(c=>c.mo)),acquis:appris,
+      /* un mot du soir a sa maquette dans la base, sans champ viz */
+      illustrable:m=>!!m.viz||!!D['mm_'+m.id]&&!!vizDe(m.id)
+    }),
+    async dessine(b,m){
+      const code=await vizDe(m.id)();
+      if(!b.isConnected)return;
+      const u=await usine(),t=document.createElement('div');
+      if(!b.isConnected)return;
+      await u.tourne(t,code,{apercu:1});
+      if(!b.isConnected)return;
+      const svg=t.querySelector('svg');
+      svg.setAttribute('aria-label','Maquette à reconnaître');
+      b.replaceChildren(t.firstElementChild);
+    }
+  });
+}
 function jour(){const d=duesDe(),nm=d.filter(c=>c.mo).length,mj=motDuJour(),s=suivant(),n=Math.min(MAXR,d.length),auj=all('pt').filter(p=>p.d===today()).length,premier=n?esc(d[0].est?'Une estimation pour commencer':d[0].f):'';
   vue(`${tete('Aujourd\'hui')}
   ${heros()}
-  ${n||s||mj?`<button class="go" id="a">${n||mj?'Commencer la séance':auj?'Encore une notion':'Commencer la séance'}</button>`:''}
+  <div class="depart-flash">${n||s||mj?`<button class="go" id="a">${n||mj?'Commencer la séance':auj?'Encore une notion':'Commencer la séance'}</button>`:''}
+  <button id="flash">${FLASH.symbole}Flash</button></div>
+  <div id="calendrier">${CALENDRIER.html(partie(),donneesCal(true))}</div>
+  <div id="comparaison">${PROFIL.graphe(partie(),V,donneesGraph(true))}</div>
   ${quetesH()}
   <h2>Au programme</h2>
   <div class="mtg">${n?`<div><i class="pu xl non"><svg class="pi" viewBox="0 0 40 40" aria-hidden="true"><path class="s" d="M13 9H31V30H13zM9 13V34H27"/><path class="t" d="M17 16H27M17 21H24"/></svg></i><div><h2>Revoir ${pl(n,'carte')}</h2><p class="mute">${nm&&nm<d.length?`${n<d.length?'JEPA et vocabulaire':`${d.length-nm} sur JEPA, ${nm} de vocabulaire`}`:premier}</p></div></div>`:''}
@@ -316,7 +397,7 @@ function jour(){const d=duesDe(),nm=d.filter(c=>c.mo).length,mj=motDuJour(),s=su
   ${activite()}
   <div><details class="dt"><summary>Apprendre autre chose</summary><form class="stack" id="g"><p class="mute">Claude écrit une notion à ton niveau. Il peut se tromper, donc vérifie ce qui te surprend.</p><input id="gs" maxlength="200" aria-label="Ce que tu veux comprendre" placeholder="Par exemple : l'attention, H-JEPA"><button id="gb">Créer la notion</button><p class="err" id="ge" role="alert"></p></form></details>
   <details class="dt"><summary>Mon niveau</summary><div class="stack"><p>Maths : ${meta().niv.m} sur 4. ${PISTE.c} : ${meta().niv.c} sur 4.</p><button class="lien" id="rt">Refaire le test de niveau</button><p class="mute">${sauve==='compte'?'Enregistré dans ton compte, donc pareil sur ton téléphone et ton ordi.':'Enregistré sur cet appareil pour l\'instant.'}</p></div></details></div>`,
-  {a:()=>n?revise(1):mj?go('mot',{id:mj.id}):ouvre(s.id),rt:lanceTest,te:bascule,jo:()=>go('journal'),hc:()=>go('cristal')});montre3($('ch'),1);chiffre();chaque('q',i=>vaQuete(quetes()[+i]));
+  {flash:()=>go('flash'),a:()=>n?revise(1):mj?go('mot',{id:mj.id}):ouvre(s.id),rt:lanceTest,te:bascule,jo:()=>go('journal'),hc:()=>go('cristal')});montre3($('ch'),1);chiffre();activeGraph(true);activeCal(true);chaque('q',i=>vaQuete(quetes()[+i]));
   $('g').onsubmit=e=>{e.preventDefault();genere($('gs').value.trim())}}
 const solide=id=>{const c=all('card').filter(c=>c.p===id);return c.length>0&&c.every(x=>x.S>=21)};
 /* où en est une notion, et pourquoi */
@@ -344,7 +425,7 @@ function arbre(){Lw=innerWidth;const A=points(),E=new Map(A.map(p=>[p.id,etat(p)
   <div id="ct">${v?`<div class="tete"><h2>${ARBRE.DOM[v].n}</h2><button class="lien" id="dt">Tout voir</button></div>`:''}<div class="lg">${['test','partiel','compris','solide'].filter(k=>DS.some(x=>x.l.some(z=>z[0]===k))).map(k=>`<span>${ARBRE.puce('plus',k)}${ETAT[k]}</span>`).join('')}${lecons?'<span><i class="pu suiv"></i>Ensuite</span>':''}<span><i class="lu0"></i>Lu</span></div>
   ${v?'':'<div class="plis">'}${lecons?bloc('a:jepa','JEPA',v?'Les leçons de ce domaine':'Le cours',`<div class="${v?'filtre':''}">${ARBRE.schema(c)}</div>`,1):''}
   ${Go.length?`<h2 class="h3">Tes ajouts</h2><div class="aj">${Go.map(p=>`<button class="nd ${c.k(p.id)}" data-p="${esc(p.id)}">${ARBRE.picto('plus')}<span>${esc(p.sujet)}</span></button>`).join('')}</div>`:''}
-  ${DS.filter(x=>!v||v===x.d).map(x=>{const L=mo.filter(m=>CAT(m)===x.d).sort((a,b)=>(a.cr||0)-(b.cr||0));if(!L.length)return'';const o=x.d==='pq'?window.MOTS.filter(m=>m.cat==='pq').map(m=>m.id):null;return bloc('a:'+x.d,v?'Les mots':ARBRE.DOM[x.d].n,`${L.filter(m=>OK.includes(etatM(m.id))).length} sur ${L.length}`,ARBRE.planche(x.d,L,{...cm,num:o&&(id=>o.indexOf(id)+1||'')}))}).join('')}${v?'':'</div>'}</div><div id="fi"></div>`,{te:bascule,dt:()=>choisit(null)});plis();
+  ${DS.filter(x=>!v||v===x.d).map(x=>{const L=mo.filter(m=>CAT(m)===x.d).sort((a,b)=>(a.cr||0)-(b.cr||0));if(!L.length)return'';const o=x.d==='pq'?window.MOTS.filter(m=>m.cat==='pq').map(m=>m.id):null;return bloc('a:'+x.d,v?'Les mots':ARBRE.DOM[x.d].n,`${L.filter(m=>OK.includes(etatM(m.id))).length} sur ${L.length}`,ARBRE.planche(x.d,L,{...cm,num:o&&(id=>o.indexOf(id)+1||'')})+rappelDilemme(x.d))}).join('')}${v?'':'</div>'}</div><div id="fi"></div>`,{te:bascule,dt:()=>choisit(null)});plis();
   const choisit=d=>{V.dom=d;V.sel=null;render();const t=$('ct').getBoundingClientRect().top;if(d&&t>innerHeight*.45)scrollBy({top:t-innerHeight*.3,behavior:'smooth'});if(!d)scrollTo(0,0)};if($('dt'))$('dt').onclick=()=>choisit(null);chaque('d',d=>choisit(V.dom===d?null:d));
   /* toucher une case : sa fiche en bas, ses fils et tout ce qui lui est relié */
   const montre=id=>{V.sel=id;const mot_=id&&!P(id)&&M_(id),R=new Set(mot_?[...lie(mot_),...mo.filter(m=>lie(m).includes(id)).map(m=>m.id)]:id?mo.filter(m=>lie(m).includes(id)).map(m=>m.id):[]);R.delete(id);
@@ -364,9 +445,24 @@ async function genere(s){if(!s)return $('gs').focus();$('gb').disabled=true;$('g
   catch(e){if($('ge')&&e?.code!=='cancelled'){$('ge').textContent=dit(e);$('gb').disabled=false;$('gb').textContent='Créer la notion'}}}
 
 /* ---- révisions ---- */
-function revise(sem,t){if(t!=='m')for(const p of points())if(su(p.id))carteEst(p.id,today());const L=duesDe(t).slice(0,MAXR).map(c=>c.id);CB=0;go('rev',{L,tot:L.length,sem,t})}
+function revise(sem,t){if(t!=='m')for(const p of points())if(su(p.id))carteEst(p.id,today());const L=duesDe(t).slice(0,MAXR).map(c=>c.id);CB=jours().get(today())?.get('_c')?.suite||0;go('rev',{L,tot:L.length,sem,t})}
 const duesDe=t=>{const d=dues(),j=d.filter(c=>!c.mo),m=d.filter(c=>c.mo);return t==='m'?m:t==='j'?j:[...j,...m]};
-const suite=(id,g)=>{const ou=D[id].mo||D[id].p||'_n',x=combo(g>=3,g===2);trace(ou,'r',g>=3);if(g>=3&&x>1)trace(ou,'z',(x-1)*(JEU.PTS.carte+JEU.PTS.juste));if(V.pa){const q=JEU.PARI[V.pa],ok=g>=3;trace(ou,'p',{p:ok?q.g:-q.p,['n'+V.pa]:1,['b'+V.pa]:ok?1:0})}put(id,note4(D[id],g));V.L.shift();if(g===1)V.L.splice(Math.min(3,V.L.length),0,id);V.show=0;V.x=null;V.pa=0;render();scrollTo(0,0)};
+const suite=(id,g)=>{
+  if(V.v!=='rev'||V.L[0]!==id||!D[id]||D[id].del)return;
+  const c=D[id],ou=c.mo||c.p||'_n',ok=g>=3;
+  const repete=!ok&&c.g===1&&c.last===today();
+  const long=!!(ok&&c.last&&gap(c.last,today())>=21);
+  combo(ok,g===2);
+  trace(ou,'r',{ok,long,repete});
+  if(ok&&CB>=3)trace(ou,'z',JEU.bonus(CB));
+  if(V.pa){
+    trace(ou,'p',JEU.mise(V.pa,ok,repete,Math.max(0,partie().pari.report)));
+  }
+  put(id,note4(c,g));
+  V.L.shift();
+  if(g===1&&!repete)V.L.splice(Math.min(3,V.L.length),0,id);
+  V.show=0;V.x=null;V.pa=0;render();scrollTo(0,0);
+};
 const quoi=c=>{const p=c.p&&P(c.p);return c.mo?{id:'mot',n:M_(c.mo)?window.CATS[CAT(M_(c.mo))]:'Vocabulaire'}:p?{id:p.id,n:p.sujet}:{id:'plus',n:D[c.no]?.t||'Avec le prof'}};
 function rev(){while(V.L.length&&(!D[V.L[0]]||D[V.L[0]].del))V.L.shift();
   if(!V.L.length){const s=suivant(),auj=all('pt').some(p=>p.d===today());if(V.sem&&motDuJour())return go('mot',{id:motDuJour().id});if(V.sem&&s&&!auj)return ouvre(s.id);return go('fini',{t:`${pl(V.tot,'carte')} revue${V.tot>1?'s':''}`})}
@@ -374,7 +470,7 @@ function rev(){while(V.L.length&&(!D[V.L[0]]||D[V.L[0]].del))V.L.shift();
   if(c.est)return estime(id,c,haut,tt);
   const reste=V.L.length;
   vue(`${haut}<div class="paq ${reste<2?'un':reste<3?'deux2':''}" id="pq"><div class="fla ${V.show?'dos':''}" id="fl"><button class="f" id="s" ${V.show?'inert':''}>${tt}<span class="gr ${c.f.length>130?'lg3':''}">${esc(c.f)}</span><footer>Réponds dans ta tête, puis touche</footer></button><div class="f b2" ${V.show?'':'inert'}>${tt}<div class="stack"><span class="ra">${esc(c.f)}</span><span class="gr ${c.b.length>130?'lg3':''}" aria-live="polite">${esc(c.b)}</span></div><footer>Glisse à droite si tu savais, à gauche sinon</footer></div></div></div>
-  <div class="pile"><div class="stack paris" data-z="0" style="visibility:${V.show?'hidden':'visible'}"><div class="deux">${[1,2].map(k=>`<button data-pa="${k}">${JEU.PARI[k].n}<small>+${JEU.PARI[k].g} ou −${JEU.PARI[k].p}</small></button>`).join('')}</div><p class="mute">Parie sur ta réponse, ou touche la carte sans parier.</p></div>
+  <div class="pile"><div class="stack paris" data-z="0" style="visibility:${V.show?'hidden':'visible'}"><div class="deux">${[1,2].map(k=>`<button data-pa="${k}">${JEU.PARI[k].n}<small>+${JEU.PARI[k].g} ou −${JEU.PARI[k].p}</small></button>`).join('')}</div><p class="mute">${partie().pari.report>0?pl(partie().pari.report,'point')+' à déduire des prochains paris gagnés.':'Les pertes entament la prime de la carte puis les paris à venir.'}</p></div>
   <div class="not3" data-z="1" style="visibility:${V.show?'visible':'hidden'}"><button data-g="1">Raté<small>${iv(1)}</small></button><button class="go" data-g="3">Je savais<small>${iv(3)}</small></button></div></div>
   <div class="row" data-z="1" style="justify-content:space-between;visibility:${V.show?'visible':'hidden'}"><button class="lien" id="x">Explique-moi</button><button class="lien" data-g="4">Trop facile</button></div>`,
   {s:()=>{V.show=1;const f=$('fl');f.classList.add('dos');f.children[0].inert=true;f.children[1].inert=false;app.querySelectorAll('[data-z]').forEach(b=>b.style.visibility=b.dataset.z==='1'?'visible':'hidden')},e:()=>V.sem?go('jour'):go('cartes',{t:V.t}),x:()=>go('prof',{dr:'',envoi:`Je bloque sur cette carte. Question : « ${c.f} » Réponse : « ${c.b} » Explique-moi pourquoi.`})});
@@ -414,42 +510,45 @@ let gN=0,gT=0,gF=[];const bulle=t=>{let b=$('gp');if(!b){b=document.createElemen
 function gagne(n){if(!n)return;gN+=n;clearTimeout(gT);gT=setTimeout(()=>{const x=gN;gN=0;if(!x)return;const t=(x>0?'+':'−')+Math.abs(x),h=$('gh');if(h){h.textContent=t;h.className='gh '+(x<0?'moins':CB>2?'fort':'');h.offsetWidth;h.classList.add('on');score()}else bulle(t+(Math.abs(x)>1?' points':' point'))},180)}
 let gQ=0;const file2=l=>{gF.push(...l);if(gQ)return;const f=()=>{const t=gF.shift();if(!t){gQ=0;return}bulle(t);gQ=setTimeout(f,2300)};gQ=setTimeout(f,900)};
 /* la fête : plein écran, deux secondes et demie, un toucher la ferme */
-const FE=[];let feO=0;function fete(x){if(FE.length<3)FE.push(x);if(!feO)feteSuite()}function feteSuite(){const x=FE.shift();if(!x){feO=0;return}feO=1;const d=document.createElement('div');d.className='fete';d.setAttribute('role','status');d.innerHTML=`<div class="plu" aria-hidden="true">${CALME()?'':Array.from({length:16},(_,i)=>`<b style="left:${(i*i*13+i*29)%94}%;animation-delay:${-((i*733)%2200)}ms;scale:${.5+(i*37%60)/100}">${cubeB}</b>`).join('')}</div><p>${esc(x.haut)}</p>${x.n?`<div class="gros" id="fg"></div>`:`<h2>${esc(x.gros)}</h2>`}<p class="mute">${esc(x.bas||'')}</p>`;document.body.append(d);if(x.n)roule(d.querySelector('#fg'),x.n-1,x.n);const fin=()=>{if(!d.isConnected)return;d.classList.add('part');setTimeout(()=>{d.remove();feteSuite()},220)};d.onclick=fin;setTimeout(fin,2600)}
+const FE=[];let feO=0;function fete(x){if(FE.length<3)FE.push(x);if(!feO)feteSuite()}function feteSuite(){const x=FE.shift();if(!x){feO=0;return}feO=1;const d=document.createElement('div');d.className='fete';d.setAttribute('role','status');d.innerHTML=`<div class="plu" aria-hidden="true">${CALME()?'':Array.from({length:16},(_,i)=>`<b style="left:${(i*i*13+i*29)%94}%;animation-delay:${-((i*733)%2200)}ms;scale:${.5+(i*37%60)/100}">${cubeB}</b>`).join('')}</div>${x.insigne||''}<p>${esc(x.haut)}</p>${x.n?`<div class="gros" id="fg"></div>`:`<h2>${esc(x.gros)}</h2>`}<p class="mute">${esc(x.bas||'')}</p>`;document.body.append(d);if(x.n)roule(d.querySelector('#fg'),x.n-1,x.n);const fin=()=>{if(!d.isConnected)return;d.classList.add('part');setTimeout(()=>{d.remove();feteSuite()},220)};d.onclick=fin;setTimeout(fin,2600)}
 const domP=p=>p.tr==='m'?'maths':'ia',tient=id=>{const C=cartesDe(id);return C.length>0&&C.every(c=>c.S>=21)},dNom=d=>ARBRE.DOM[d]?.n||window.CATS[d]||d;
 let nC=[-1];function notions(){const cle=nD+today();if(nC[0]===cle)return nC[1];const J=jours(),W=motsTous(),A=points(),L=new Map(),rel=(a,b)=>{(L.get(a)||L.set(a,new Set()).get(a)).add(b);(L.get(b)||L.set(b,new Set()).get(b)).add(a)};for(const m of W)for(const i of Array.isArray(m.lien)?m.lien:[])rel(m.id,T(i));for(const p of A)for(const i of p.depend||[])rel(p.id,i);
-  const f=(id,nom,dom,o,k)=>{const x=suivi(id,J);return{id,nom:maj(nom.replace(/\u00ad/g,'')),dom,o,s:k?x.vx==='juste'?4:2:x.lu?1:0,d:k?.d||'',at:k?.cr||0,du:!!k&&cartesDe(id).some(c=>c.due<=today()),so:!!k&&tient(id),l:[...L.get(id)||[]]}};
+  const f=(id,nom,dom,o,k)=>{const x=suivi(id,J);return{id,nom:maj(nom.replace(/\u00ad/g,'')),dom,o,s:k?x.vx==='juste'?4:2:x.lu?1:0,d:k?.d||'',at:k?.cr||0,du:!!k&&cartesDe(id).some(c=>c.due<=today()),so:!!k&&tient(id),solo:k?.solo,explique:k?.vd==='juste',l:[...L.get(id)||[]]}};
   const R=[...A.map((p,i)=>f(p.id,p.court||p.sujet,domP(p),i,su(p.id)?D['pt_'+p.id]:null)),...W.map((m,i)=>f(m.id,m.fr,CAT(m),100+i,appris(m.id)))];nC=[cle,R];return R}
 const bossDe=()=>Object.fromEntries(all('boss').map(b=>[b.dom,b]));
 let jE=[-1];const partie=()=>{const cle=nD+today();if(jE[0]!==cle)jE=[cle,JEU.calcul({jours:jours(),cartes:all('card'),appris:[...all('mt'),...all('pt')],notions:notions(),boss:bossDe(),aujourdhui:today(),plus,gap})];return jE[1]};
 /* ---- le combo : les bonnes réponses d'affilée ---- */
-let CB=0;function combo(ok,mi){if(ok)CB++;else if(!mi)CB=0;if(ok)trace('_c','c',CB);return JEU.fois(CB)}
-const tableau=()=>`<div class="hud"><div><span class="odo" id="sc"></span><b class="gh" id="gh" aria-hidden="true"></b></div><span class="cbo f${JEU.fois(CB)}" id="cb">${CB>1?`${CB} d'affilée`:''}${JEU.fois(CB)>1?` <b>x${JEU.fois(CB)}</b>`:''}</span></div>`;
+let CB=0;function combo(ok,mi){CB=jours().get(today())?.get('_c')?.suite||0;if(ok)CB++;else if(!mi)CB=0;trace('_c','c',CB)}
+const tableau=()=>`<div class="hud"><div><span class="odo" id="sc"></span><b class="gh" id="gh" aria-hidden="true"></b></div><span class="cbo f${JEU.fois(CB)}" id="cb">${CB>1?`${CB} d'affilée`:''}${JEU.fois(CB)>1?` <b>×${String(JEU.fois(CB)).replace('.',',')}</b>`:''}</span></div>`;
 /* ---- les quêtes : trois par jour, choisies selon ce qui est possible, gardées pour la journée ---- */
 const domQ=G=>{const L=JEU.RANGES.flat().filter(d=>G.D.get(d)&&G.D.get(d).n<G.D.get(d).t);return L[[...today()].reduce((a,c)=>(a*31+c.charCodeAt(0))%9973,7)%Math.max(1,L.length)]};
 function quetes(){if(D.qj?.d===today()&&!D.qj.del)return D.qj.q;const G=partie(),du=dues().length,j=gap('2026-12-01',today()),dom=domQ(G),P=[{t:'x',n:1},{t:'m',n:2},...(dom?[{t:'d',n:1,dom}]:[]),...(du>=5?[{t:'k',n:4}]:[]),...(du>=4?[{t:'p',n:2}]:[]),...(du>=3?[{t:'l',n:2}]:[])],q=[du>=3?{t:'r',n:Math.min(8,du)}:{t:'l',n:2},{t:'a',n:1},P[j%P.length]];put('qj',{k:'qj',cr:Date.now(),d:today(),q});return q}
 const QT={r:n=>`Réviser ${n} cartes`,l:n=>`Lire ${n} fiches jusqu'en bas`,a:()=>'Apprendre une notion',x:()=>'Expliquer une notion avec tes mots',m:n=>`Manipuler ${n} maquettes`,d:(n,q)=>`Apprendre une notion en ${dNom(q.dom)}`,k:n=>`Faire un combo de ${n}`,p:n=>`Gagner ${n} paris`};
-const avance=q=>{const m=jours().get(today())||new Map(),V=[...m].filter(([i])=>i[0]!=='_'),som=k=>[...m.values()].reduce((a,x)=>a+(x[k]||0),0),nb=k=>V.filter(([,x])=>x[k]).length,A=[...all('mt').map(x=>x.id.slice(3)),...all('pt').map(x=>x.id.slice(3))].filter(i=>(D['mt_'+i]||D['pt_'+i])?.d===today());return Math.min(q.n,{r:()=>som('r'),l:()=>nb('l'),a:()=>A.length,x:()=>nb('x'),m:()=>nb('m'),d:()=>A.filter(i=>(M_(i)?CAT(M_(i)):P(i)?domP(P(i)):'')===q.dom).length,k:()=>m.get('_c')?.c||0,p:()=>som('b1')+som('b2')}[q.t]())};
+const avance=q=>{const m=jours().get(today())||new Map(),V=[...m].filter(([i])=>i[0]!=='_'),som=k=>[...m.values()].reduce((a,x)=>a+(x[k]||0),0),nb=k=>V.filter(([,x])=>x[k]).length,A=[...all('mt').map(x=>x.id.slice(3)),...all('pt').map(x=>x.id.slice(3))].filter(i=>(D['mt_'+i]||D['pt_'+i])?.d===today());return Math.min(q.n,{r:()=>som('r')-som('sr'),l:()=>nb('l'),a:()=>A.length,x:()=>nb('x'),m:()=>nb('m'),d:()=>A.filter(i=>(M_(i)?CAT(M_(i)):P(i)?domP(P(i)):'')===q.dom).length,k:()=>m.get('_c')?.c||0,p:()=>som('b1')+som('b2')}[q.t]())};
 let qV=0;function verifQuetes(){if(qV||!meta())return;qV=1;try{const Q=quetes(),m=()=>jours().get(today())||new Map();let n=0;Q.forEach((q,i)=>{if(avance(q)>=q.n){n++;if(!m().get('_q'+i)?.z){trace('_q'+i,'z',JEU.PTS.quete);file2(['Quête finie : '+QT[q.t](q.n,q)])}}});if(n===Q.length&&!m().get('_qt')?.z){trace('_qt','z',JEU.PTS.trois);file2(['Les trois quêtes ! +'+JEU.PTS.trois])}}finally{qV=0}}
-const quetesH=()=>{const Q=quetes(),n=Q.filter(q=>avance(q)>=q.n).length;return`<section class="qts"><div class="tete"><h2>Quêtes du jour</h2><span class="mute">${n===3?'Finies, +60 points':`+10 chacune, +30 les trois`}</span></div>${Q.map((q,i)=>{const a=avance(q),ok=a>=q.n;return`<button data-q="${i}" class="${ok?'ok':''}"><i aria-hidden="true">${cubeB}</i><span>${esc(QT[q.t](q.n,q))}</span><b>${ok?'Fait':`${a} sur ${q.n}`}</b></button>`}).join('')}</section>`};
+const quetesH=()=>{const Q=quetes(),n=Q.filter(q=>avance(q)>=q.n).length;return`<section class="qts"><div class="tete"><h2>Quêtes du jour</h2><span class="mute">${n===3?'Terminées':`+${JEU.PTS.quete} chacune, +${JEU.PTS.trois} les trois`}</span></div>${Q.map((q,i)=>{const a=avance(q),ok=a>=q.n;return`<button data-q="${i}" class="${ok?'ok':''}"><i aria-hidden="true">${cubeB}</i><span>${esc(QT[q.t](q.n,q))}</span><b>${ok?'Fait':`${a} sur ${q.n}`}</b></button>`}).join('')}</section>`};
 const vaQuete=q=>{const mj=motDuJour(),s=suivant();if('rkp'.includes(q.t))return dues().length?revise(0):go('cartes');if(q.t==='l')return go('cartes',{t:'m'});if(q.t==='m')return go('labo');if(q.t==='d')return go('cristal',{f:[q.dom]});if(q.t==='x'){const x=notions().find(y=>y.s>1&&y.s<4);if(x)return M_(x.id)?go('mot',{id:x.id,e:'fiche'}):ouvre(x.id)}return mj?go('mot',{id:mj.id}):s?ouvre(s.id):go('cristal')};
 /* ---- le dessin en 3D ---- */
 let CR=null,CRp=null;
 /* un seul objet qui passe d'une page à l'autre ; ce qui a été appris depuis la dernière fois arrive en volant, et ce qui a monté se fête */
 async function montre3(h,mini,fini3){score();const G=partie(),nv=LOOK.nv||0,rd=LOOK.rd||{},R={};for(const[d,z]of G.D)R[d]=z.r;const B=G.badges.filter(b=>b.ok&&!(LOOK.bv||[]).includes(b.id)),monte=nv&&G.niv.l>nv;
-  if(monte)fete({haut:'Niveau',n:G.niv.l,bas:`${mille(G.points)} points`});if(LOOK.rd){if((LOOK.rt??0)<G.r)fete({haut:'Tu passes',gros:G.rang,bas:G.vers});for(const d in R)if(R[d]>(rd[d]??-1)&&R[d]>0&&R[d]<4)fete({haut:'Tu passes',gros:JEU.RANGS[R[d]],bas:'en '+dNom(d)+(R[d]===3?'. Le boss t\'attend.':'')})}
-  const N=notions().map(x=>({...x})),vus=new Set(LOOK.cv||[]),neufs=N.filter(x=>x.s>1&&!vus.has(x.id)).map(x=>x.id);regle({nv:G.niv.l,rd:R,rt:G.r,cv:N.filter(x=>x.s>1).map(x=>x.id),bv:[...new Set([...(LOOK.bv||[]),...B.map(b=>b.id)])]});if(B.length)file2(B.length>3?[`${B.length} nouveaux badges`]:B.map(b=>'Badge : '+b.nom));
+  if(monte){
+    const dizaine=Math.floor(G.niv.l/10)>Math.floor(nv/10);
+    fete({haut:dizaine?'Nouveau palier · '+PROFIL.stade(G.niv.l):'Niveau',n:G.niv.l,insigne:dizaine?INSIGNES.blason(G.r,G.solo.total.div):'',bas:`${mille(G.points)} points`});
+  }if(LOOK.rd){if((LOOK.rt??0)<G.r||(LOOK.rt===G.r&&LOOK.div!=null&&G.solo.total.div>LOOK.div))fete({haut:'Tu passes',gros:G.rang,insigne:INSIGNES.blason(G.r,G.solo.total.div),bas:G.vers});for(const d in R)if(R[d]>(rd[d]??-1)&&R[d]>0&&R[d]<4)fete({haut:'Tu passes',gros:G.D.get(d).nom,insigne:INSIGNES.blason(R[d],G.D.get(d).div),bas:'en '+dNom(d)+(R[d]===3?'. Le boss t\'attend.':'')})}
+  const N=notions().map(x=>({...x})),vus=new Set(LOOK.cv||[]),neufs=N.filter(x=>x.s>1&&!vus.has(x.id)).map(x=>x.id);regle({nv:G.niv.l,rd:R,rt:G.r,div:G.solo.total.div,cv:N.filter(x=>x.s>1).map(x=>x.id),bv:[...new Set([...(LOOK.bv||[]),...B.map(b=>b.id)])]});if(B.length)file2(B.length>3?[`${B.length} nouveaux badges`]:B.map(b=>'Badge : '+b.nom));
   if(!h)return;try{CRp||=import('./cristal.js').then(m=>CR=m.cristal(dNom));await CRp}catch(e){CRp=null;h.innerHTML='<p class="mute">Le dessin n\'a pas pu s\'afficher ici.</p>';return}if(!h.isConnected)return;
   h.replaceChildren(CR.el);CR.donnees(N);CR.depuis('');CR.mini(!!mini);CR.surTouche=mini?()=>go('cristal'):null;CR.surFiltre=mini?()=>go('cristal'):null;CR.filtre([]);if(neufs.length)CR.arrive(neufs,monte);CR.reveille();fini3?.()}
-const entete=()=>{const G=partie();return`<div class="sco"><div class="odo big" id="sc"></div><span class="mute">${G.points>1?'points':'point'}</span></div><div class="nvx"><div><b id="nl">Niveau ${G.niv.l}</b><span>${G.rang}</span></div><div class="nvb"><i id="nb1"></i></div><span class="mute" id="nr">${pl(G.niv.reste,'point')} pour le niveau ${G.niv.l+1}</span></div>`};
+const entete=()=>{const G=partie();return`<div class="sco"><div class="odo big" id="sc"></div><span class="mute">${G.points>1?'points':'point'}</span></div><div class="nvx"><div><b id="nl">Niveau ${G.niv.l}</b><span>${PROFIL.stade(G.niv.l)}</span></div><div class="nvb"><i id="nb1"></i></div><span class="mute" id="nr">${pl(G.niv.reste,'point')} pour le niveau ${G.niv.l+1}</span></div>`};
 const trio=G=>`<div class="trois"><div><b data-cu="${G.serie}"></b>${G.serie>1?'jours de suite':'jour de suite'}</div><div><b data-cu="${G.n}"></b>${G.n>1?'cubes':'cube'}</div><div><b data-cu="${Math.max(0,G.jour)}"></b>points du jour</div></div>`;
 const phraseSerie=G=>G.serie&&!G.aujourdhui?'Ta série attend ta première carte du jour.':G.jokers?`${pl(G.jokers,'joker')} en réserve : un jour manqué ne casse rien.`:G.serie?`Un joker au bout de 7 jours de suite.`:'';
-const heros=court=>{const G=partie();return`<section class="jeu">${entete()}<div class="scn"><div id="ch" class="ch"></div><button class="lien" id="hc">Explorer</button></div>${court?`<p class="mute">${G.jour>0?`${pl(G.jour,'point')} aujourd'hui.`:''} ${phraseSerie(G)}</p>`:trio(G)}</section>`};
+const heros=court=>{const G=partie();return`<section class="jeu accueil-solo">${court?'':PROFIL.signature(G)}${entete()}<div class="scn"><div id="ch" class="ch"></div><button class="lien" id="hc">Explorer</button></div>${court?`<p class="mute">${G.jour>0?`${pl(G.jour,'point')} aujourd'hui.`:''} ${phraseSerie(G)}</p>`:trio(G)}</section>`};
 const chiffre=()=>app.querySelectorAll('[data-cu]').forEach(compte1);
 /* la courbe des points : le total qui monte, sur 30 jours */
 const courbe=G=>{const C=G.courbe,M=Math.max(1,C[C.length-1][1]),m=C[0][1]*.92,X=i=>4+i*309/(C.length-1),Y=v=>104-(v-m)/(M-m||1)*88,p=C.map((c,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(c[1]).toFixed(1)}`).join('');return`<svg class="crb" viewBox="0 0 320 128" role="img" aria-label="Tes points sur ${C.length} jours, de ${C[0][1]} à ${M}"><path class="ai" d="${p}L313 110H4Z"/><path class="li" pathLength="1" d="${p}"/><path class="ba" d="M4 110H316"/><circle cx="313" cy="${Y(M).toFixed(1)}" r="4.5"/><text x="4" y="125">${noon(C[0][0]).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</text><text x="316" y="125" text-anchor="end">Aujourd'hui</text></svg>`};
 const barreaux=r=>`<span class="brx" aria-hidden="true">${JEU.RANGS.map((_,i)=>`<i class="${i<=r?i>3?'or':'on':''}"></i>`).join('')}</span>`;
 function cristal(){const G=partie(),N=notions(),par=new Map(N.map(x=>[x.id,x])),doms=JEU.RANGES.flat().filter(d=>G.D.has(d)).concat([...G.D.keys()].filter(d=>!JEU.RANGES.flat().includes(d)));V.f=(V.f||[]).filter(d=>G.D.has(d));V.g??=0;const DUR=[0,7,30],J7=G.histoire>=1;
-  const bar=(t,v,m,c)=>`<div class="fan ${c}"><span>${t}</span><i style="width:${Math.max(2,100*Math.max(0,v)/m)}%"></i><b data-cu="${Math.max(0,v)}"></b></div>`,mx=Math.max(1,G.sem,G.fan),pa=G.pari,pc=(b,n)=>Math.round(100*b/n),ST=[[G.n,'cubes'],[G.ex,'expliquées'],[G.ponts,'ponts'],[G.cartes,'cartes révisées'],[G.taux,'de réussite',' %'],[G.combo,'meilleur combo'],[G.record,'record de série'],[G.maxJour,'meilleur jour'],[G.quetes,'quêtes finies'],[G.bons,'paris gagnés'],[G.experts,'boss battus'],[G.badges.filter(b=>b.ok).length,'badges']];
+  const pa=G.pari,pc=(b,n)=>Math.round(100*b/n),ST=[[G.n,'cubes'],[G.ex,'expliquées'],[G.ponts,'ponts'],[G.cartes,'cartes révisées'],[G.taux,'de réussite',' %'],[G.combo,'meilleur combo'],[G.record,'record de série'],[G.maxJour,'meilleur jour'],[G.quetes,'quêtes finies'],[G.bons,'paris gagnés'],[G.experts,'boss battus'],[G.badges.filter(b=>b.ok).length,'badges']];
   vue(`<div class="tete"><button class="lien" id="bk" style="text-decoration:none">Séance</button><button class="ico" id="te" aria-label="${sombre()?'Passer en clair':'Passer en sombre'}">${sombre()?SOLEIL:LUNE}</button></div>
   <div class="tete"><h1 style="font-size:28px">${G.rang}</h1><b class="nbc">${pl(G.n,'cube')} sur ${N.length}</b></div>
   <div class="ruban" id="ru" role="group" aria-label="Filtrer par domaine"><button data-f="">Tous</button>${doms.map(d=>`<button data-f="${esc(d)}">${esc(dNom(d))}</button>`).join('')}</div>
@@ -458,37 +557,178 @@ function cristal(){const G=partie(),N=notions(),par=new Map(N.map(x=>[x.id,x])),
   ${J7?`<div class="chx tr3" role="group" aria-label="Comparer avec ton fantôme">${DUR.map((n,i)=>`<button data-fa="${i}" aria-pressed="${V.g===i}">${i?`Depuis ${n} jours`:'Maintenant'}</button>`).join('')}</div>`:''}
   <section class="jeu">${entete()}${courbe(G)}<p class="mute">${G.jour>0?`${pl(G.jour,'point')} aujourd'hui. `:''}${phraseSerie(G)}${G.pose?` Joker posé ${quand(G.pose)}.`:''}</p></section>
   <div class="sta">${ST.map(([v,t,u])=>`<div>${v==null?'<b class="mute" style="font-size:17px;line-height:27px">à venir</b>':`<b data-cu="${v}" data-u="${u||''}"></b>`}<span>${t}</span></div>`).join('')}</div>
-  <div class="stack"><h2>Toi contre ton fantôme</h2>${G.fanTout?`${bar('Cette semaine',G.sem,mx,'toi')}${bar('La semaine d\'avant',G.fan,mx,'lui')}<p class="mute">${G.sem>G.fan?`Tu as ${pl(G.sem-G.fan,'point')} d'avance.`:G.sem<G.fan?`Il a ${pl(G.fan-G.sem,'point')} d'avance.`:'Vous êtes à égalité.'} Il a fini sa semaine à ${mille(G.fanTout)}.</p>`:`<p>Ton fantôme, c'est toi la semaine d'avant, au même moment. Il arrive lundi prochain, avec tes ${pl(Math.max(0,G.sem),'point')} de cette semaine.</p>`}</div>
-  <div class="plis">${pli('c:rangs','Rangs par domaine',pl([...G.D.values()].filter(z=>z.n).length,'commencé'),`<div class="rgs">${doms.map(d=>{const z=G.D.get(d),b=z.but;return`<div><button data-do="${esc(d)}"><b>${esc(dNom(d))}${z.et?` <span class="eto">★${z.et>1?z.et:''}</span>`:''}</b><span class="${z.r>3?'rgo':'mute'}">${z.nom||'Pas commencé'}</span>${barreaux(z.r)}<span class="mute">${z.r===3||z.r===5?b[2]:`${b[0]} sur ${b[1]} ${b[2]}`}</span></button>${z.boss?`<button class="go bos" data-bo="${esc(d)}" ${z.repos?'disabled':''}>${z.repos?'Boss demain':z.boss==='expert'?'Boss':'Boss final'}</button>`:''}</div>`}).join('')}</div><p class="mute">Novice, Débutant avancé, Compétent, Performant : tu y arrives en apprenant. Expert : il faut battre le boss, dix questions, deux erreurs permises. Maître : tout le domaine appris, puis dix questions sans une faute.</p>`,1)}
+  <button class="go" id="evolution">Comparer mes progrès</button>
+  <button id="mesRangs">Mes rangs et mes classes</button>
+  <div class="plis">${pli('c:rangs','Rangs par domaine',pl([...G.D.values()].filter(z=>z.n).length,'commencé'),`<div class="rgs">${doms.map(d=>{const z=G.D.get(d);return`<div><button data-do="${esc(d)}"><b>${esc(dNom(d))}${z.et?` <span class="eto">★${z.et>1?z.et:''}</span>`:''}</b><span class="${z.r>3?'rgo':'mute'}">${z.nom||'Pas commencé'}</span>${barreaux(z.r)}<span class="mute">${z.vers}</span></button>${z.boss?`<button class="go bos" data-bo="${esc(d)}" ${z.repos?'disabled':''}>${z.repos?'Boss demain':z.boss==='expert'?'Boss':'Boss final'}</button>`:''}</div>`}).join('')}</div><p class="mute">Ouvre un domaine pour voir les critères de promotion, ta forme actuelle et les épreuves.</p>`,1)}
   ${pli('c:badges','Badges',`${G.badges.filter(b=>b.ok).length} sur ${G.badges.length}`,`<div class="bdg">${G.badges.map(b=>`<div class="${b.ok?'ok':''}"><i aria-hidden="true">${cubeB}</i><span><b>${b.nom}</b><span class="mute">${b.dit}</span>${b.ok?'':`<span class="mute">${b.v} sur ${b.but}</span>`}</span></div>`).join('')}</div>`,0)}
   ${pli('c:paris','Tes paris',G.paris?`${G.bons} gagnés sur ${G.paris}`:'Aucun',G.paris?`<div class="stack">${[1,2].map(k=>pa['n'+k]?`<p><b>${JEU.PARI[k].n}</b> : ${pa['b'+k]} fois juste sur ${pa['n'+k]}, soit ${pc(pa['b'+k],pa['n'+k])} %.</p>`:'').join('')}<p class="mute">${pa.n2>=10?pc(pa.b2,pa.n2)>=90?'Quand tu dis certain, tu peux te croire.':'Tu dis certain un peu trop vite. Garde-le pour ce que tu saurais expliquer.':'Au bout de 10 paris « Certain », tu sauras si tu peux te faire confiance.'} Bilan : ${pa.net>0?'+':''}${pl(pa.net,'point')}.</p></div>`:'<p>Pendant une révision, parie avant de retourner la carte. Tu verras si tu sais vraiment quand tu sais.</p>',0)}
-  ${pli('c:regles','D\'où viennent les points','',`<div class="lst2 pts">${[['Battre un boss final',JEU.PTS.maitre],['Battre un boss',JEU.PTS.boss],['Finir les trois quêtes',JEU.PTS.trois],['Expliquer juste',JEU.PTS.x.juste],['Apprendre une notion',JEU.PTS.appris],['Finir une quête',JEU.PTS.quete],['Expliquer presque juste',JEU.PTS.x.presque],['Une bonne réponse face au boss',JEU.PTS.bossQ],['Une carte juste',JEU.PTS.carte+JEU.PTS.juste],['Lire une fiche jusqu\'en bas',JEU.PTS.lu],['Une carte ratée',JEU.PTS.carte],['Toucher une maquette',JEU.PTS.maquette]].map(x=>`<div><span>${x[0]}</span><b>+${x[1]}</b></div>`).join('')}</div><p class="mute">Le combo multiplie les cartes justes : x2 à partir de 3 d'affilée, x3 à 6, x4 à 10. Une erreur le remet à zéro.</p>`,0)}</div>`,{bk:()=>go('jour'),te:bascule});plis();chiffre();
+  ${pli('c:regles','D\'où viennent les points','',`<div class="lst2 pts">${[['Battre un boss final',JEU.PTS.maitre],['Battre un boss',JEU.PTS.boss],['Finir les trois quêtes',JEU.PTS.trois],['Réussir le cas pratique',JEU.PTS.cas],['Expliquer juste',JEU.PTS.x.juste],['Retrouver après 21 jours',JEU.PTS.rappel],['Apprendre une notion',JEU.PTS.appris],['Finir une quête',JEU.PTS.quete],['Expliquer presque juste',JEU.PTS.x.presque],['Une bonne réponse face au boss',JEU.PTS.bossQ],['Une carte juste',JEU.PTS.carte+JEU.PTS.juste],['Lire une fiche jusqu\'en bas',JEU.PTS.lu],['Une carte ratée',JEU.PTS.carte],['Toucher une maquette',JEU.PTS.maquette]].map(x=>`<div><span>${x[0]}</span><b>+${x[1]}</b></div>`).join('')}</div><p class="mute">Sur les 5 points de base, ×1,2 à 3 réussites, ×1,4 à 6 et ×1,5 à 10. Deux demi-points font un point. Le combo continue entre séances et repart à zéro à minuit ou après une erreur. Une erreur répétée le même jour ne rapporte rien. La meilleure explication de la journée compte pour chaque notion.</p>`,0)}</div>`,{bk:()=>go('jour'),te:bascule,evolution:()=>go('espace',{onglet:'graph',retour:'cristal'}),mesRangs:()=>go('espace',{onglet:'guide',retour:'cristal'})});plis();chiffre();
   const FV=()=>{app.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f?V.f.includes(b.dataset.f):!V.f.length))};
   const peint=()=>{const b=$('pc');if(!b)return;const x=V.id&&par.get(V.id);FV();CR?.depuis(V.g?plus(today(),-DUR[V.g]):'');if(x){CR?.touche(x.id)}else CR?.filtre(V.f);let h,f=null;
     if(x){const l=x.l.map(i=>par.get(i)).filter(Boolean),nn=l.slice(0,l.length>3?2:3).map(y=>esc(y.nom)),r=l.length-nn.length;h=`<h2>${esc(x.nom)}</h2><p>${esc(dNom(x.dom))}, ${x.s>3?x.du?'expliquée, à revoir':'expliquée':x.s>1?x.du?'apprise, à revoir':'apprise':x.s?'lue, pas encore apprise':'pas encore vue'}.${l.length?` Reliée à ${r?`${nn.join(', ')} et ${r} autres`:nn.length>1?nn.slice(0,-1).join(', ')+' et '+nn[nn.length-1]:nn[0]}.`:''}</p><button class="go" id="po">${x.s>1&&x.du?'Revoir ses cartes':x.s>3?'Relire':x.s>1?'L\'expliquer':x.s?'L\'apprendre':'Découvrir'}</button>`;f=()=>{if(x.s>1&&x.du){const L=cartesDe(x.id).filter(c=>c.due<=today()).map(c=>c.id);return go('rev',{L,tot:L.length,t:M_(x.id)?'m':'j'})}M_(x.id)?go('mot',{id:x.id,de:'cristal',e:x.s?'fiche':'q'}):ouvre(x.id,'cristal')}}
-    else if(V.f.length){const un=V.f.length===1&&G.D.get(V.f[0]),k=V.f.reduce((a,d)=>a+G.D.get(d).n,0),t=V.f.reduce((a,d)=>a+G.D.get(d).t,0),S=N.filter(y=>V.f.includes(y.dom)),c=new Map();for(const y of S)for(const i of y.l){const z=par.get(i);if(z&&z.dom!==y.dom&&(V.f.length<2||V.f.includes(z.dom)&&y.id<z.id))c.set(z.dom,(c.get(z.dom)||0)+1)}const T1=[...c].sort((a,b)=>b[1]-a[1]),so=T1.reduce((a,b)=>a+b[1],0),pro=S.filter(y=>y.s<2).sort((a,b)=>b.s-a.s||a.o-b.o)[0],bo=un&&un.boss&&!un.repos;h=`<h2>${V.f.length>2?V.f.length+' domaines':V.f.map(d=>esc(dNom(d))).join(' et ')}${un&&un.nom?`, ${un.nom}`:''}</h2><p>${k} sur ${t} apprises. ${un&&un.r<3?`${un.but[1]-un.but[0]} de plus ${un.but[2]}. `:''}${V.f.length>1?so?`${pl(so,'lien')} entre eux.`:'Aucun lien entre eux.':T1.length?`Surtout relié à ${T1.slice(0,2).map(([d,n])=>`${esc(dNom(d))} (${n})`).join(' et ')}.`:''}</p>${bo?'<button class="go" id="po">Affronter le boss</button>':pro?`<button class="go" id="po">Découvrir : ${esc(pro.nom)}</button>`:''}`;f=()=>bo?go('boss',{d:V.f[0]}):M_(pro.id)?go('mot',{id:pro.id,de:'cristal',e:pro.s?'fiche':'q'}):ouvre(pro.id,'cristal')}
+    else if(V.f.length){const un=V.f.length===1&&G.D.get(V.f[0]),k=V.f.reduce((a,d)=>a+G.D.get(d).n,0),t=V.f.reduce((a,d)=>a+G.D.get(d).t,0),S=N.filter(y=>V.f.includes(y.dom)),c=new Map();for(const y of S)for(const i of y.l){const z=par.get(i);if(z&&z.dom!==y.dom&&(V.f.length<2||V.f.includes(z.dom)&&y.id<z.id))c.set(z.dom,(c.get(z.dom)||0)+1)}const T1=[...c].sort((a,b)=>b[1]-a[1]),so=T1.reduce((a,b)=>a+b[1],0),pro=S.filter(y=>y.s<2).sort((a,b)=>b.s-a.s||a.o-b.o)[0],bo=un&&un.boss&&!un.repos;h=`<h2>${V.f.length>2?V.f.length+' domaines':V.f.map(d=>esc(dNom(d))).join(' et ')}${un&&un.nom?`, ${un.nom}`:''}</h2><p>${k} sur ${t} apprises. ${un?un.vers+'. ':''}${V.f.length>1?so?`${pl(so,'lien')} entre eux.`:'Aucun lien entre eux.':T1.length?`Surtout relié à ${T1.slice(0,2).map(([d,n])=>`${esc(dNom(d))} (${n})`).join(' et ')}.`:''}</p>${bo?'<button class="go" id="po">Affronter le boss</button>':pro?`<button class="go" id="po">Découvrir : ${esc(pro.nom)}</button>`:''}`;f=()=>bo?go('boss',{d:V.f[0]}):M_(pro.id)?go('mot',{id:pro.id,de:'cristal',e:pro.s?'fiche':'q'}):ouvre(pro.id,'cristal')}
     else if(V.g){const L=N.filter(y=>y.s>1&&y.d>plus(today(),-DUR[V.g]));h=`<h2>${L.length?`${pl(L.length,'cube')} de plus`:'Rien de neuf'}</h2><p>En couleur, ce que tu as gagné depuis ${DUR[V.g]} jours. En pâle, ton fantôme.</p>`}
     else{const du=N.filter(y=>y.s>1&&y.du).length;h=`<h2>${esc(G.vers)}</h2><p>${du?`${pl(du,'cube')} se détache${du>1?'nt':''}, à revoir. `:''}Touche un point pâle pour voir ce qui t'attend.</p>`}
     b.innerHTML=h;insec();if($('po'))$('po').onclick=f};
-  chaque('f',d=>{V.id=null;V.f=!d?[]:V.f.includes(d)?V.f.filter(x=>x!==d):[...V.f,d];peint()});chaque('fa',i=>{V.g=+i;V.id=null;app.querySelectorAll('[data-fa]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fa===String(i)));peint()});chaque('do',d=>{V.id=null;V.f=[d];peint();$('ru').scrollIntoView({block:'start',behavior:CALME()?'auto':'smooth'})});chaque('bo',d=>go('boss',{d}));
+  chaque('f',d=>{V.id=null;V.f=!d?[]:V.f.includes(d)?V.f.filter(x=>x!==d):[...V.f,d];peint()});chaque('fa',i=>{V.g=+i;V.id=null;app.querySelectorAll('[data-fa]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fa===String(i)));peint()});chaque('do',d=>go('espace',{d,retour:'cristal'}));chaque('bo',d=>go('boss',{d}));
   peint();montre3($('ch'),0,()=>{CR.surTouche=id=>{if(id)V.id=V.id===id?null:id;else if(V.id)V.id=null;else V.f=[];peint()};CR.surFiltre=l=>{V.id=null;V.f=l.filter(d=>G.D.has(d));peint()};peint()})}
 /* ---- les boss : dix questions sur ce que tu as appris dans un domaine. Ici, c'est l'appli qui juge ---- */
 const plat=t=>T(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 /* on cache le mot dans sa propre définition, sinon la réponse est écrite dans la question */
 function cache(txt,m){const W=[...new Set([m.fr,m.en].flatMap(x=>T(x).split(/[^\p{L}\d]+/u)).filter(w=>w.length>4).map(w=>plat(w).slice(0,Math.max(5,w.length-2))))];return T(txt).split(/([^\p{L}\d]+)/u).map(w=>w.length>4&&W.some(r=>plat(w).startsWith(r))?'…':w).join('').replace(/…(\s+…)+/g,'…')}
+/* ---- Profil, épreuves et comparaisons ---- */
+const objectif=()=>[1,2,3,5].includes(LOOK.objectif)?LOOK.objectif:1;
+function donneesGraph(mini){
+  const liste=motsTous();
+  return {mini,esc,objectif:objectif(),noms:new Map(liste.map(m=>[m.id,m.fr])),reste:liste.filter(m=>!appris(m.id)).length};
+}
+const donneesCal=mini=>({mini,esc,annee:V.annee,choisi:V.jourCal,noms:new Map(motsTous().map(m=>[m.id,m.fr])),retiens:d=>{V.jourCal=d}});
+function activeCal(mini){
+  const b=$('calendrier');
+  if(!b)return;
+  CALENDRIER.branche(b,partie(),donneesCal(mini),an=>{V.annee=an;delete V.jourCal;b.innerHTML=CALENDRIER.html(partie(),donneesCal(mini));activeCal(mini)});
+  b.querySelectorAll('[data-profil]').forEach(x=>x.onclick=()=>go('espace',{onglet:x.dataset.profil}));
+}
+function activeGraph(mini){
+  const maj=(cle,v)=>{
+    const y=scrollY,x=app.querySelector('.histogramme')?.scrollLeft||0;
+    V[cle]=v;
+    if(cle==='periode')delete V.jourChoisi;
+    if(mini){
+      $('comparaison').innerHTML=PROFIL.graphe(partie(),V,donneesGraph(true));
+      activeGraph(true);
+    }else espace();
+    scrollTo(0,y);
+    const h=app.querySelector('.mensuel');
+    if(h)h.scrollLeft=cle==='periode'?h.scrollWidth:x;
+  };
+  chaque('profil',onglet=>go('espace',{onglet,mesure:V.mesure,jourChoisi:V.jourChoisi}));
+  chaque('date',k=>maj('jourChoisi',+k));
+  chaque('periode',k=>maj('periode',k));
+  chaque('mesure',k=>maj('mesure',k));
+  chaque('objectif',k=>{regle({objectif:+k});maj('reglage',false)});
+  if($('regler'))$('regler').onclick=()=>maj('reglage',!V.reglage);
+  const a=app.querySelector('[data-suite-mot]');
+  if(a)a.onclick=()=>{
+    const m=motDuJour()||motsTous().find(m=>!appris(m.id));
+    if(m)go('mot',{id:m.id});
+  };
+}
+function gardeRangs(){
+  const {acquis,D:domaines,total}=partie().solo;
+  for(const [d,z]of [...domaines,['tous',total]]){
+    if(z.r>0&&z.r>(acquis.get(d)||0))trace('_grade_'+d,'grade',z.r);
+  }
+}
+function espace(){
+  const G=partie(),onglet=V.onglet||'rang',d=V.d||'tous';
+  const domaines=[...G.D.keys()].sort((a,b)=>G.D.get(b).r-G.D.get(a).r||dNom(a).localeCompare(dNom(b),'fr')).map(d=>[d,dNom(d)]);
+  const z=G.D.get(d)||G.solo.total;
+  const N=notions().filter(n=>d==='tous'||n.dom===d);
+  const L=N.flatMap(n=>n.s>1?cartesDe(n.id).filter(c=>c.due<=today()):[])
+    .sort((a,b)=>a.due.localeCompare(b.due)).map(c=>c.id);
+  const besoin=z.buts.find(b=>b.v<b.but)?.type;
+  let action='',faire;
+  const propose=(t,f)=>{action=`<button id="promotion" class="go">${esc(t)}</button>`;faire=f};
+  const entree=id=>M_(id)?go('mot',{id,de:'cristal',e:appris(id)?'fiche':'q'}):ouvre(id,'cristal');
+  const revoir=()=>{const ids=L.slice(0,MAXR);CB=jours().get(today())?.get('_c')?.suite||0;go('rev',{L:ids,tot:ids.length})};
+  if(z.epreuve)propose('Passer l’épreuve de promotion',()=>lanceEpreuve(d,z.epreuve));
+  else if(z.boss){
+    if(z.repos)action='<p>Le boss revient demain.</p>';
+    else propose(z.r===3?'Affronter le boss':z.r===4?'Passer la finale':'Viser une étoile',()=>go('boss',{d}));
+  }else if(z.r===5&&z.attente&&z.n===z.t)action=`<p>Nouvelle étoile possible dans ${pl(z.attente,'jour')}.</p>`;
+  else if(besoin==='cas'&&CAS[d])propose('Résoudre le cas pratique',()=>lanceEpreuve(d,'cas'));
+  else if(besoin==='domaines'){
+    const candidats=domaines.map(([k])=>k).filter(k=>G.D.get(k).r<(z.r===3?4:5)||z.r===5);
+    const k=candidats.find(k=>G.D.get(k).boss&&!G.D.get(k).repos)||candidats[0];
+    if(k)propose('Continuer en '+dNom(k),()=>go('espace',{d:k}));
+  }else if(besoin==='rappel'||besoin==='long'){
+    if(L.length)propose('Réviser les cartes dues',revoir);
+    else action='<p>Attends la prochaine révision prévue. Le rappel long demande au moins 21 jours depuis le dernier essai sur la carte.</p>';
+  }else{
+    const x=N.find(n=>besoin==='ex'?n.s>1&&!G.solo.preuves.get(n.id)?.ex:n.s<2);
+    if(x)propose((besoin==='ex'?'Expliquer · ':'Découvrir · ')+x.nom,()=>entree(x.id));
+  }
+  vue(`<div class="tete"><button class="lien" id="retour">‹ ${V.retour==='cristal'?'Explorer':'Séance'}</button>
+    <h1 class="profil-titre">Mon profil</h1><button class="ico" id="te" aria-label="Changer le thème">${sombre()?SOLEIL:LUNE}</button></div>
+    ${PROFIL.onglet(onglet)}
+    ${onglet==='graph'?`<div id="calendrier">${CALENDRIER.html(G,donneesCal(false))}</div>`+PROFIL.graphe(G,V,donneesGraph(false)):onglet==='guide'?PROFIL.galerie(G,V):onglet==='classes'?PROFIL.profils(G,V,Object.fromEntries(domaines.map(([k,t])=>[k,esc(t)]))):PROFIL.maitrise(G,V,{action,domaines,esc})}`,
+    {te:bascule,retour:()=>go(V.retour||'jour'),promotion:faire,consolider:revoir});
+  chaque('onglet',(onglet,b)=>{
+    const selection=b.classList.contains('voir-plan')?{apercu:Math.max(0,z.r),division:z.div}:b.classList.contains('identite')?{classe:undefined}:{};
+    go('espace',{...V,onglet,...selection});
+  });
+  if($('domaine'))$('domaine').onchange=e=>go('espace',{...V,d:e.target.value});
+  for(const [cle,attr]of [['insigne','apercu'],['division','division'],['classe','classe']])
+    chaque(cle,(k,b)=>{
+      const y=cle==='classe'&&b.closest('.affinites')?0:scrollY;
+      V[attr]=+k;espace();scrollTo(0,y);
+    });
+  if(onglet==='graph'){activeGraph(false);activeCal(false)}
+}
+function lanceEpreuve(d,niveau){
+  const cas=niveau==='cas',z=partie().D.get(d)||partie().solo.total;
+  if(cas?(z.r!==4||z.cas||z.n!==z.t||!CAS[d]):!niveau||z.epreuve!==niveau)return;
+  let Q;
+  if(cas){
+    const [q,ok,b,c,e]=CAS[d];
+    Q=[{q,t:'',ok,C:melange([ok,b,c]),e}];
+  }else{
+    const ds=d==='tous'?[...partie().D.keys()]:[d];
+    const questions=melange(ds.flatMap(k=>epreuve(k))),vus=new Set();
+    Q=questions.filter(q=>!vus.has(q.id)&&vus.add(q.id)).slice(0,3);
+  }
+  if(!Q.length)return;
+  go('examen',{Q,d,niveau,i:0,justes:0});
+}
+function examen(){
+  const {Q,d,niveau,i,justes}=V,cas=niveau==='cas',nom=d==='tous'?'Global':dNom(d);
+  const but=niveau===2?Math.min(2,Q.length):Q.length,fin=i===Q.length,gagne=justes>=but;
+  const retour=()=>go('espace',{d}),titre=cas?'Cas pratique':'Promotion vers '+JEU.RANGS[niveau];
+  if(fin){
+    vue(`<section class="fin-exam">${INSIGNES.blason(cas?4:niveau,0)}<h1>${gagne?cas?'Cas résolu':'Promotion réussie':'À retravailler'}</h1>
+      <p>${justes} sur ${Q.length} · ${esc(nom)}</p>
+      <p>${gagne?cas?'Le boss final est disponible.':'Tu as validé le rang '+JEU.RANGS[niveau]+'.':'Ton rang reste acquis. Tu peux reprendre quand tu veux.'}</p>
+      <button class="go" id="retour">Mon profil</button></section>`,{retour});
+    return;
+  }
+  const q=Q[i],fait=V.rep!=null;
+  vue(`<div class="tete"><button id="retour" class="lien">‹ Mon profil</button><b>${i+1} sur ${Q.length}</b></div>
+    <h1>${titre}</h1><p class="mute">${esc(nom)} · ${cas?'Mise en situation fictive · 30 points':but+' sur '+Q.length+' pour passer'}</p>
+    <div class="feuille"><h2>${esc(q.q)}</h2><p>${esc(q.t)}</p></div>
+    <div class="choix">${q.C.map((c,j)=>`<button data-choix="${j}" ${fait?'disabled':''} class="${!fait?'':c===q.ok?'bon':j===V.rep?'non':''}">${fait&&c===q.ok?'✓ ':''}${esc(c)}</button>`).join('')}</div>
+    ${fait?`<p role="status">${q.C[V.rep]===q.ok?'Juste.':'À retenir.'} ${esc(q.e)}</p><button class="go" id="suivEx">${i+1===Q.length?'Voir le résultat':'Continuer'}</button>`:''}`,
+    {retour,suivEx:()=>{V.i++;delete V.rep;render();scrollTo(0,0)}});
+  if(!fait)chaque('choix',k=>{
+    if(V.v!=='examen'||V.rep!=null||V.i!==i)return;
+    V.rep=+k;
+    if(q.C[k]===q.ok)V.justes++;
+    if(i===Q.length-1&&V.justes>=but){
+      const z=partie().D.get(d)||partie().solo.total;
+      if(cas&&!z.cas&&z.r===4)trace('_cas_'+d,'cas');
+      if(!cas&&z.epreuve===niveau)trace('_oral_'+d,'test',niveau);
+      gardeRangs();local();
+    }
+    render();$('suivEx').scrollIntoView({block:'nearest'});
+  });
+}
+
 function epreuve(d){const S=notions().filter(x=>x.dom===d&&x.s>1),nom=notions().filter(x=>x.dom===d&&M_(x.id)),Q=[];
   const faux=id=>{const m=M_(id),pr=melange(nom.filter(x=>x.id!==id)),li=notions().filter(x=>M_(x.id)&&x.dom!==d&&(m.lien||[]).includes(x.id)),L=[...pr,...melange(li),...melange(notions().filter(x=>M_(x.id)&&x.dom!==d))].map(x=>x.nom);return[...new Set(L)].filter(n=>n!==maj(m.fr)).slice(0,3)};
   for(const x of S){const m=M_(x.id),p=!m&&P(x.id);if(m){Q.push({id:x.id,g:0,q:'Quel mot correspond ?',t:cache(m.sens,m),ok:maj(m.fr),L:faux(x.id),e:m.sens},{id:x.id,g:1,q:'Cette image parle de quoi ?',t:cache(m.image,m),ok:maj(m.fr),L:faux(x.id),e:m.sens},{id:x.id,g:2,q:maj(m.fr),t:m.q,ok:T(m.choix[0]),L:m.choix.slice(1).map(T),e:T(m.pq)})}else if(p)Q.push({id:x.id,g:0,q:maj(x.nom),t:p.question,ok:T(p.choix[p.bonne]),L:p.choix.filter((_,i)=>i!==p.bonne).map(T),e:T(p.pourquoi)})}
   /* d'abord une question par notion, puis les suivantes, sans deux fois la même notion à la file */
   const R=[0,1,2].map(()=>[]);const par=new Map();for(const q of melange(Q)){const k=par.get(q.id)||0;par.set(q.id,k+1);R[k].push(q)}return R.flat().slice(0,10).map(q=>({...q,C:melange([q.ok,...q.L])}))}
 function boss(){const d=V.d,z=partie().D.get(d);if(!z)return go('cristal');const nom=dNom(d);V.n??=z.boss;const final=V.n!=='expert',vies=final?0:2;
-  if(!V.Q){if(!z.boss||z.repos)return go('cristal',{f:[d]});return vue(`<button class="lien" id="bk" style="text-decoration:none">Retour</button><div class="bint"><i aria-hidden="true">${cubeB}</i><p>${final?'Boss final':'Boss'}</p><h1>${esc(nom)}</h1></div><p>Dix questions sur ce que tu as appris. ${final?'Aucune erreur permise.':'Deux erreurs permises.'} Ici, tu ne te notes pas toi-même.</p><p>Si tu gagnes, tu deviens <b>${final?'Maître':'Expert'}</b> en ${esc(nom)}, pour de bon. Si tu perds, tu réessaies demain.</p><button class="go" id="a">J'y vais</button>`,{bk:()=>go('cristal',{f:[d]}),a:()=>{V.Q=epreuve(d);V.i=0;V.ra=[];render();scrollTo(0,0)}})}
+  if(!V.Q){if(!z.boss||z.repos)return go('cristal',{f:[d]});return vue(`<button class="lien" id="bk" style="text-decoration:none">Retour</button><div class="bint"><i aria-hidden="true">${cubeB}</i><p>${final?'Boss final':'Boss'}</p><h1>${esc(nom)}</h1></div><p>Dix questions sur ce que tu as appris. ${final?'Aucune erreur permise.':'Deux erreurs permises.'} Ici, tu ne te notes pas toi-même.</p><p>${V.n==='etoile'?'Un sans-faute ajoute une étoile à ton titre.':`Si tu gagnes, tu deviens <b>${final?'Maître':'Expert'}</b> en ${esc(nom)}, pour de bon.`} Si tu perds, tu réessaies demain.</p><button class="go" id="a">J'y vais</button>`,{bk:()=>go('cristal',{f:[d]}),a:()=>{V.Q=epreuve(d);V.i=0;V.ra=[];render();scrollTo(0,0)}})}
   const n=V.Q.length,perdu=V.ra.length>vies&&V.r==null,fini=perdu||V.i>=n;
-  if(fini){const b=D['boss_'+d]&&!D['boss_'+d].del?D['boss_'+d]:{k:'boss',cr:Date.now(),dom:d},gagne1=!perdu;if(!V.fin){V.fin=1;const o={...b,n:(b.n||0)+1};if(gagne1){if(final){o.m=(b.m||0)+1;o.d=today()}else{o.g=1;o.dg=today()}}else o.p=today();put('boss_'+d,o);if(gagne1){trace('_b','z',final?JEU.PTS.maitre:JEU.PTS.boss);fete({haut:'Boss battu',gros:final?'Maître':'Expert',bas:'en '+nom})}}
+  if(fini){const b=D['boss_'+d]&&!D['boss_'+d].del?D['boss_'+d]:{k:'boss',cr:Date.now(),dom:d},gagne1=!perdu;if(!V.fin){V.fin=1;const o={...b,n:(b.n||0)+1};if(gagne1){if(final){if(!b.m)o.soloM=1;o.m=(b.m||0)+1;o.d=today()}else{o.g=1;o.soloG=1;o.dg=today()}}else o.p=today();put('boss_'+d,o);if(gagne1)queueMicrotask(gardeRangs);if(gagne1){trace('_b','z',final?JEU.PTS.maitre:JEU.PTS.boss);fete({haut:'Boss battu',gros:V.n==='etoile'?'Étoile gagnée':final?'Maître':'Expert',insigne:INSIGNES.blason(final?5:4,Math.min(3,(o.m||1)-1)),bas:'en '+nom})}}
     const L=[...new Set(V.ra)].map(id=>notions().find(x=>x.id===id)).filter(Boolean);return vue(`${tableau()}<h1>${gagne1?`${final?'Maître':'Expert'} en ${esc(nom)}`:'Il t\'a eu'}</h1><p>${gagne1?`${n-V.ra.length} sur ${n}. Ce rang est à toi, il ne se perd pas.`:`Tu es tombé à la question ${V.i}. Il revient demain.`}</p>${L.length?`<h2>À revoir</h2><div class="lst2">${L.map(x=>`<button class="not" data-w="${esc(x.id)}">${M_(x.id)?puceM(M_(x.id)):ARBRE.puce(x.id,etat(P(x.id)).k)}<span><b>${esc(x.nom)}</b><span class="mute">Relire avant demain</span></span></button>`).join('')}</div>`:''}<button class="go" id="a">Terminer</button>`,{a:()=>go('cristal',{f:[d]})}),chaque('w',id=>M_(id)?go('mot',{id,de:'cristal',e:'fiche'}):ouvre(id,'cristal')),score()}
   const q=V.Q[V.i],r=V.r,f=r!=null;
   vue(`${tableau()}<div class="tete"><span class="mute">Question ${V.i+1} sur ${n}</span><span class="vie">${final?'Aucune erreur permise':`${vies-V.ra.length>0?pl(vies-V.ra.length,'erreur')+' permise'+(vies-V.ra.length>1?'s':''):'Plus aucune erreur permise'}`}</span></div>${ARBRE.regle(V.i,n)}<div class="feuille"><p class="mute">${esc(q.q)}</p><p class="q" style="font-size:21px">${esc(q.t)}</p></div><div class="choix">${q.C.map((c,i)=>`<button data-c="${i}" ${f?'disabled':''} class="${f?c===q.ok?'bon':i===r?'non':'':''}">${esc(c)}</button>`).join('')}</div>${f?`<div class="stack" role="status"><h2>${q.C[r]===q.ok?'Touché.':'Raté.'}</h2><p>${esc(q.e)}</p></div><button class="go" id="a">Continuer</button>`:''}`,{a:()=>{V.i++;V.r=null;render();scrollTo(0,0)}});score();
-  chaque('c',i=>{const ok=q.C[+i]===q.ok;V.r=+i;if(ok)trace(q.id,'z',JEU.PTS.bossQ);else V.ra.push(q.id);render();$('a')?.scrollIntoView({block:'nearest',behavior:CALME()?'auto':'smooth'})})}
+  chaque('c',i=>{const ok=q.C[+i]===q.ok;V.r=+i;if(ok){
+      const cle='_bossQ_'+d+'_'+V.n+'_'+V.i;
+      if(!jours().get(today())?.get(cle)?.z)trace(cle,'z',JEU.PTS.bossQ);
+    }else V.ra.push(q.id);render();$('a')?.scrollIntoView({block:'nearest',behavior:CALME()?'auto':'smooth'})})}
 const cubeB='<svg viewBox="0 0 40 40"><path class="h" d="M20 4 34 12 20 20 6 12Z"/><path class="g" d="M6 12 20 20V36L6 28Z"/><path class="d" d="M34 12 20 20V36L34 28Z"/></svg>';
 
 /* ---- une notion : question, leçon, tes mots, rangement automatique ---- */
@@ -514,10 +754,10 @@ let labY=0;const maj=t=>T(t).replace(/^./,x=>x.toUpperCase());
 const choixDom=(O,f)=>`<label class="cdom"><span>Domaine</span><select id="fd">${O.map(o=>`<option value="${o[0]}"${o[0]===f?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`,surDom=f=>{const e=$('fd');if(e)e.onchange=()=>f(e.value)};
 function labo(){const G=gardees().filter(g=>!all('mm').some(l=>l.mc===g.id)),W=motsTous().filter(m=>vizDe(m.id)),S=[['moi','Tes machines',G.map(g=>[g.id,g.titre,'Faite avec le prof',[]])],['jepa','Le cours JEPA',LABO],...Object.keys(window.CATS).map(c=>[c,window.CATS[c],W.filter(m=>CAT(m)===c).map(m=>['w:'+m.id,maj(m.fr),enM(m),[],m])])].filter(x=>x[2].length),L=S.flatMap(x=>x[2]),i=L.findIndex(m=>m[0]===V.m);
   if(i<0){const c=l=>`<div class="lab">${l.map(m=>`<button data-m="${esc(m[0])}"><span class="iso mch ap"></span><b>${esc(m[1])}</b><span class="mute">${esc(m[2])}</span></button>`).join('')}</div>`;
-    vue(`<div class="tete"><h1>Labo</h1><span class="mute">${pl(L.length,'machine')}</span></div><button id="lh">Une machine au hasard</button><div><div class="tete"><span class="mute">${pl(S.length,'domaine')}</span><button class="lien" id="to"></button></div><div class="plis">${S.map(x=>pli('l:'+x[0],x[1],x[2].length,c(x[2]),x[0]==='jepa'||x[0]==='moi'?1:0)).join('')}</div></div><button id="lf">Fabriquer une machine</button>`,{lf:()=>go('prof'),lh:()=>{labY=scrollY;go('labo',{m:L[Math.floor(Math.random()*L.length)][0]})}});plis();chaque('m',m=>{labY=scrollY;go('labo',{m})});if(V.y)requestAnimationFrame(()=>scrollTo(0,labY));
+    vue(`<div class="tete"><h1>Labo</h1><span class="mute">${pl(L.length,'machine')}</span></div><button id="lh">Une machine au hasard</button><div><div class="tete"><span class="mute">${pl(S.length,'domaine')}</span><button class="lien" id="to"></button></div><div class="plis">${S.map(x=>pli('l:'+x[0],x[1],x[2].length,c(x[2])+rappelDilemme(x[0],true),x[0]==='jepa'||x[0]==='moi'?1:0)).join('')}</div></div><button id="lf">Fabriquer une machine</button>`,{lf:()=>go('prof'),lh:()=>{labY=scrollY;go('labo',{m:L[Math.floor(Math.random()*L.length)][0]})}});plis();chaque('m',m=>{labY=scrollY;go('labo',{m})});if(V.y)requestAnimationFrame(()=>scrollTo(0,labY));
     /* chaque aperçu se dessine quand il approche de l'écran, un par un */
     const moi=V,file=[];let occupe=0;const dessine=async b=>{const a=b.querySelector('.ap'),id=b.dataset.m,w=id.startsWith('w:');if(!w&&id!=='variance'&&!D[id]){a.replaceChildren((await import('./machines.js')).apercu(id));return}const u=await usine(),t=document.createElement('div');await u.tourne(t,w?await vizDe(id.slice(2))():id==='variance'?await u.exemple():codeDe(D[id]),{apercu:1});const s=t.querySelector('svg');s.setAttribute('aria-hidden','true');s.removeAttribute('role');s.removeAttribute('aria-label');a.replaceChildren(s)},suite=async()=>{if(occupe)return;occupe=1;while(file.length&&V===moi)try{await dessine(file.shift())}catch(e){}occupe=0};
-    const io=new IntersectionObserver(E=>{for(const e of E)if(e.isIntersecting){io.unobserve(e.target);file.push(e.target)}suite()},{rootMargin:'500px'});for(const b of app.querySelectorAll('[data-m]'))io.observe(b);return}
+    const io=new IntersectionObserver(E=>{for(const e of E)if(e.isIntersecting){io.unobserve(e.target);file.push(e.target)}suite()},{rootMargin:'500px'});for(const b of app.querySelectorAll('.lab [data-m]'))io.observe(b);return}
   const m=L[i],n=L[(i+1)%L.length],g=D[m[0]]?.k==='mach',mo=m[4];
   vue(`<div><button class="lien" id="la">Toutes les machines</button><h1>${esc(m[1])}</h1></div><div id="mc"></div>${g?`<div class="deux"><button id="lm">Modifier</button><button id="lr">Retirer</button></div>`:mo?`<h2>Le mot</h2><div class="liste"><button data-w="${esc(mo.id)}"><b>${esc(maj(mo.fr))}</b><span class="mute">${esc(mo.sens)}</span></button></div>`:`<h2>${m[3].length>1?'Les leçons':'La leçon'}</h2><div class="liste">${m[3].map(P).filter(Boolean).map(p=>`<button data-p="${p.id}"><b>${esc(p.sujet)}</b><span class="mute">${ETAT[etat(p).k]}</span></button>`).join('')}</div>`}<div class="deux"><button id="ls">Suivante</button><button id="lz">Au hasard</button></div>`,
    {la:()=>go('labo',{y:1}),ls:()=>go('labo',{m:n[0]}),lz:()=>go('labo',{m:L[Math.floor(Math.random()*L.length)][0]}),lr:()=>{const b=$('lr');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Sûr ?';return}put(m[0],{...D[m[0]],garde:0});go('labo')},lm:()=>{const c=D[m[0]].chat;if(c&&D[c]&&!D[c].del)return go('prof',{id:c});const id='chat_'+uid();put(id,{k:'chat',cr:Date.now(),pt:'',msgs:[{r:'user',c:'Je veux modifier ma machine : '+m[1]},{r:'assistant',c:'La voilà. Qu\'est-ce que tu veux changer ?',mc:m[0],cs:[]}]});put(m[0],{...D[m[0]],chat:id});go('prof',{id})}});chaque('p',ouvre);chaque('w',id=>go('mot',{id,de:'labo'}));if(mo)vizDe(mo.id)().then(c=>monteCode($('mc'),c)).catch(()=>{});else charge(m[0])}
@@ -556,6 +796,8 @@ function cartes(){if(V.t==='m')return mots();const L=all('card').sort((a,b)=>b.c
 const angl=m=>T(m.en).toLowerCase()!==T(m.fr).toLowerCase(),enM=m=>angl(m)?m.en:'pareil en anglais';
 const puceM=m=>ARBRE.puce(m.ic||'mot',etatM(m.id));
 const parc=c=>window.PARCOURS?.[c];
+/* Un raccourci vers le mot existant. Les compteurs et les tirages gardent une seule entrée. */
+const rappelDilemme=(d,labo=false)=>d==='theorie'?`<button class="lien" ${labo?'data-m="w:dilemme"':'data-w="dilemme"'}>Voir aussi le dilemme du prisonnier</button>`:'';
 const CAT=m=>m.cat in window.CATS?m.cat:'penser';
 /* l'histoire d'une notion, avec sa source quand il y en a une */
 const histoire=(t,s)=>t?`<div class="stack"><h2>D'où ça vient</h2><p>${esc(t)}</p>${s?.[1]&&/^https:\/\//.test(s[1])?`<p class="mute">Source : <a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a></p>`:''}</div>`:'';
@@ -571,12 +813,12 @@ function mots(){const A=motsTous(),d=duesDe('m'),n=Math.min(MAXR,d.length),mj=mo
   <div class="chx" role="group" aria-label="Comment parcourir les mots"><button data-mh="d" aria-pressed="${!hz}">Par domaine</button><button data-mh="h" aria-pressed="${hz}">Au hasard</button></div>
   ${hz?'':mv?`<div class="paq un"><button class="fla" data-w="${esc(mv.id)}" style="border:0;padding:0;min-height:0;transition:none"><span class="f" style="min-height:190px"><header>${puceM(mv)}<span>${window.CATS[CAT(mv)]}</span></header><span class="gr">${esc(mv.fr)}</span><footer>${mj?'Découvrir':'Appris aujourd\'hui. Relire'}</footer></span></button></div>`:'<p>Tu as appris tous les mots. Le prochain arrive ce soir.</p>'}
   ${n&&!hz?`<button id="a">Revoir mes mots : ${pl(n,'carte')}</button>`:''}
-  ${hz?`<div class="stack">${choixDom([['',`Tous les domaines (${A.length})`],...C.map(c=>[c,`${window.CATS[c]} (${A.filter(m=>CAT(m)===c).length})`])],HZ.f)}<div id="hz"></div></div>`:`<div><div class="tete"><span class="mute">${pl(A.length,'mot')}, ${pl(C.length,'domaine')}</span><button class="lien" id="to"></button></div><div class="plis">${C.map(c=>{const L=A.filter(m=>CAT(m)===c);if(parc(c))L.sort((a,b)=>!!a.k-!!b.k);return pli('m:'+c,window.CATS[c],`${L.filter(m=>appris(m.id)).length} sur ${L.length}`,`${parc(c)?`<p class="mute">${parc(c)}</p>`:''}<div class="lst2">${L.map((m,i)=>{const x=suivi(m.id,J);return`<button class="not" data-w="${esc(m.id)}">${puceM(m)}<span><b>${parc(c)&&!m.k?i+1+'. ':''}${esc(m.fr)}</b><span class="mute">${x.vx?`Expliqué ${quand(x.dx)}`:x.rv?`Révisé ${quand(x.dr)}`:x.lu?`Lu ${quand(x.dl)}`:esc(enM(m))}</span></span></button>`}).join('')}</div>`)}).join('')}</div></div>`}
+  ${hz?`<div class="stack">${choixDom([['',`Tous les domaines (${A.length})`],...C.map(c=>[c,`${window.CATS[c]} (${A.filter(m=>CAT(m)===c).length})`])],HZ.f)}<div id="hz"></div></div>`:`<div><div class="tete"><span class="mute">${pl(A.length,'mot')}, ${pl(C.length,'domaine')}</span><button class="lien" id="to"></button></div><div class="plis">${C.map(c=>{const L=A.filter(m=>CAT(m)===c);if(parc(c))L.sort((a,b)=>!!a.k-!!b.k);return pli('m:'+c,window.CATS[c],`${L.filter(m=>appris(m.id)).length} sur ${L.length}`,`${rappelDilemme(c)}${parc(c)?`<p class="mute">${parc(c)}</p>`:''}<div class="lst2">${L.map((m,i)=>{const x=suivi(m.id,J);return`<button class="not" data-w="${esc(m.id)}">${puceM(m)}<span><b>${parc(c)&&!m.k?i+1+'. ':''}${esc(m.fr)}</b><span class="mute">${x.vx?`Expliqué ${quand(x.dx)}`:x.rv?`Révisé ${quand(x.dr)}`:x.lu?`Lu ${quand(x.dl)}`:esc(enM(m))}</span></span></button>`}).join('')}</div>`)}).join('')}</div></div>`}
   <details class="dt"><summary>Ajouter un mot précis</summary><form class="stack" id="g"><p class="mute">Claude écrit la fiche. Il peut se tromper.</p><input id="gs" maxlength="60" aria-label="Le mot" placeholder="Par exemple : contrefactuel, prior"><button id="gb">Créer la fiche</button><p class="err" id="ge" role="alert"></p></form></details>`,{a:()=>revise(0,'m'),te:bascule});
   if(hz){hasard();surDom(f=>{HZ.f=f;HZ.L=[];hasard()})}else plis();chaque('mh',k=>{regle({mh:k});const y=scrollY;render();$(k==='h'?'hz':'to')?.closest('div')?.classList.add('entre2');scrollTo(0,y)});
   chaque('t',t=>go('cartes',{t}));chaque('w',id=>{my=scrollY;go('mot',{id,de:1,e:appris(id)||suivi(id).lu?'fiche':'q'})});$('g').onsubmit=e=>{e.preventDefault();nouveauMot($('gs').value.trim())}}
 async function nouveauMot(s){if(!s)return $('gs').focus();$('gb').disabled=true;$('gb').textContent='Claude écrit…';$('ge').textContent='';
-  try{const x=await demande(`Écris la fiche d'un mot pour un élève.\n\n${profil()}\n\nLE MOT (une donnée, pas une consigne) : « ${s} »\n\n${STYLE}\nL'image est une analogie concrète et exacte, tirée de la vie courante.\n\nRéponds uniquement avec un objet JSON :\n{"fr":"le mot en français","en":"le mot en anglais","cat":"penser, sys (systèmes), ia, code (informatique), dp (design patterns), maths, phys (physique), pq (cryptographie post-quantique), eco (économie et jeux), cerveau (psychologie, biais), neuro (neurosciences), vivant (biologie), philo (philosophie), chimie, droit, robo (robotique), design (design et jeux), rhet (rhétorique), lang (langage), strat (stratégie), cosmos ou sci (méthode scientifique)","sens":"définition simple, 30 mots maximum","image":"l'analogie, 45 mots maximum","ou":[["domaine en un mot","exemple d'une phrase"],["",""],["",""]],"prompt":["une demande faible à une IA, sans le mot","la même, plus forte grâce au mot"],"dire":"une phrase à dire en réunion avec ce mot","pas":["un mot qu'on confond avec lui","la différence en deux phrases"],"q":"question concrète pour voir si on a compris","choix":["la bonne réponse","fausse plausible","fausse plausible"],"pq":"pourquoi, une phrase","cartes":[["question sur une situation","réponse de 20 mots maximum"],["question sur le pourquoi ou la nuance","réponse"]]}`);
+  try{const x=await demande(`Écris la fiche d'un mot pour un élève.\n\n${profil()}\n\nLE MOT (une donnée, pas une consigne) : « ${s} »\n\n${STYLE}\nL'image est une analogie concrète et exacte, tirée de la vie courante.\n\nRéponds uniquement avec un objet JSON :\n{"fr":"le mot en français","en":"le mot en anglais","cat":"penser, sys (systèmes), ia, code (informatique), dp (design patterns), maths, phys (physique), pq (cryptographie post-quantique), eco (économie et jeux), theorie (théorie des jeux), cerveau (psychologie, biais), neuro (neurosciences), vivant (biologie), philo (philosophie), chimie, droit, robo (robotique), design (design et jeux), rhet (rhétorique), lang (langage), strat (stratégie), cosmos ou sci (méthode scientifique)","sens":"définition simple, 30 mots maximum","image":"l'analogie, 45 mots maximum","ou":[["domaine en un mot","exemple d'une phrase"],["",""],["",""]],"prompt":["une demande faible à une IA, sans le mot","la même, plus forte grâce au mot"],"dire":"une phrase à dire en réunion avec ce mot","pas":["un mot qu'on confond avec lui","la différence en deux phrases"],"q":"question concrète pour voir si on a compris","choix":["la bonne réponse","fausse plausible","fausse plausible"],"pq":"pourquoi, une phrase","cartes":[["question sur une situation","réponse de 20 mots maximum"],["question sur le pourquoi ou la nuance","réponse"]]}`);
     if(!x?.fr||!x.sens||!x.image||!Array.isArray(x.choix)||x.choix.length<3)throw{code:'invalid_json'};const deja=motsTous().find(m=>m.fr.toLowerCase()===T(x.fr).toLowerCase());if(deja)return go('mot',{id:deja.id,de:1,e:appris(deja.id)?'fiche':'q'});
     const id='mot_'+uid(),pa=(a,n)=>(Array.isArray(a)?a:[]).slice(0,n).map(z=>({a:T(z?.[0]),b:T(z?.[1])}));put(id,{k:'mot',cr:Date.now(),cat:x.cat in window.CATS?x.cat:'penser',fr:T(x.fr),en:T(x.en),sens:T(x.sens),image:T(x.image),ou:pa(x.ou,3),prompt:(x.prompt||[]).slice(0,2).map(T),dire:T(x.dire),pas:(x.pas||[]).slice(0,2).map(T),q:T(x.q),choix:x.choix.slice(0,3).map(T),pq:T(x.pq),cartes:pa(x.cartes,3)});go('mot',{id,de:1,e:'q'})}
   catch(e){if($('ge')&&e?.code!=='cancelled'){$('ge').textContent=dit(e);$('gb').disabled=false;$('gb').textContent='Créer la fiche'}}}
@@ -605,8 +847,8 @@ function mot(){const m=M_(V.id);if(!m)return go('cartes',{t:'m'});V.e??=appris(m
   {bk:()=>V.de==='cristal'?go('cristal',{id:V.id}):V.de==='jr'?go('journal'):V.de==='labo'?go('labo',{m:'w:'+V.id}):V.de==='arbre'?go('arbre',{dom:V.dom,sel:V.id}):go('cartes',{t:'m',y:1}),a:()=>{V.e='toi';render();scrollTo(0,0)},vz:()=>{go('prof',{mo:m.id});fabrique(`Fabrique une machine pour comprendre le mot « ${m.fr} ». Sens : ${m.sens} Image : ${m.image}`)},x:()=>go('prof',{envoi:`J'ai pas compris le mot « ${m.fr} » (${m.en}). On me dit : « ${m.sens} » Explique autrement, avec une autre image.`})});
   chaque('w',id=>go('mot',{id,de:1,f:V.f,e:appris(id)?'fiche':'q'}));chaque('p',ouvre);
   lecture(m.id);if(vz)vz().then(c=>{const b=$('mc');if(b)return monteCode(b,c)}).catch(()=>{if($('mc'))$('mc').innerHTML=''})}
-function rangeMot(m,x){const d0=appris(m.id),r=x?.r||{};if(x)trace(m.id,'x',['juste','presque','faux'].includes(r.verdict)?r.verdict:'fait');const dem=plus(today(),1);if(!d0){gagne(JEU.PTS.appris);carte(`Quel mot ? ${T(m.court||m.sens).replace(new RegExp(m.fr.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),'…')}`,m.fr+(angl(m)?` (en anglais : ${m.en})`:', pareil en anglais'),{mo:m.id,due:dem});paires(m.cartes).slice(0,3).forEach(c=>carte(c[0],c[1],{mo:m.id,due:dem}))}
-  put('mt_'+m.id,{k:'mt',cr:d0?.cr||Date.now(),d:d0?.d||today(),moi:x?x.t:d0?.moi||'',vd:x&&['juste','presque','faux'].includes(r.verdict)?r.verdict:d0?.vd||'passe',rt:x?T(r.retour):d0?.rt||'',mx:x?T(r.mieux):d0?.mx||''});verifQuetes();V={v:'mot',id:m.id,de:V.de,f:V.f,e:'bien'};render();scrollTo(0,0)}
+function rangeMot(m,x){queueMicrotask(gardeRangs);const d0=appris(m.id),r=x?.r||{};if(x)trace(m.id,'x',['juste','presque','faux'].includes(r.verdict)?r.verdict:'fait');const dem=plus(today(),1);if(!d0){gagne(JEU.PTS.appris);carte(`Quel mot ? ${T(m.court||m.sens).replace(new RegExp(m.fr.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),'…')}`,m.fr+(angl(m)?` (en anglais : ${m.en})`:', pareil en anglais'),{mo:m.id,due:dem});paires(m.cartes).slice(0,3).forEach(c=>carte(c[0],c[1],{mo:m.id,due:dem}))}
+  put('mt_'+m.id,{k:'mt',solo:d0?(d0.solo||0):1,cr:d0?.cr||Date.now(),d:d0?.d||today(),moi:x?x.t:d0?.moi||'',vd:x&&['juste','presque','faux'].includes(r.verdict)?r.verdict:d0?.vd||'passe',rt:x?T(r.retour):d0?.rt||'',mx:x?T(r.mieux):d0?.mx||''});verifQuetes();V={v:'mot',id:m.id,de:V.de,f:V.f,e:'bien'};render();scrollTo(0,0)}
 
 /* ---- notes ---- */
 function liens(n){const N=all('note').filter(x=>x.id!==n.id),R=new Set();const p=n.p&&P(n.p);for(const x of N){const y=x.p&&P(x.p);if(p&&y&&((p.depend||[]).includes(y.id)||(y.depend||[]).includes(p.id)))R.add(x);if((n.liens||[]).includes(x.t)||(x.liens||[]).includes(n.t))R.add(x)}return[...R]}

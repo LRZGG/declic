@@ -1,0 +1,28 @@
+/* Un seul bleu, du plus pâle au plus fort. En sombre, le plus fort est le plus lumineux. */
+.calendrier{display:grid;gap:12px;--v:light-dark(#e6e8f4,#292c3f);--n1:light-dark(#9fb0f8,#34428f);--n2:light-dark(#748af0,#4d62cf);--n3:light-dark(#4259d9,#7d92fb);--n4:light-dark(#1a2c9f,#c3ceff)}
+.calendrier.court{padding:4px 0 8px}
+.calendrier .tete{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.semestres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 22px}
+.semestres svg{display:block;width:100%;max-width:520px;height:auto;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.semestres text{font:9.5px "Atkinson Hyperlegible",system-ui,sans-serif;fill:var(--mute)}
+.semestres rect{fill:var(--v)}
+.semestres .f{fill:none;stroke:var(--line);stroke-width:.8}
+.semestres .n1{fill:var(--n1)}.semestres .n2{fill:var(--n2)}.semestres .n3{fill:var(--n3)}.semestres .n4{fill:var(--n4)}
+.semestres .ajd{stroke:var(--encre);stroke-width:1.3}
+.semestres .sel{stroke:var(--ink);stroke-width:1.8}
+.calendrier .pied{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.jour-choisi{margin:0;display:grid;font-size:15px;line-height:1.35;min-height:2.7em;flex:1 1 180px;align-content:center}
+.jour-choisi span{color:var(--mute);font-variant-numeric:tabular-nums}
+.echelle{display:flex;align-items:center;gap:3px;font-size:13px;color:var(--mute)}
+.echelle i{width:12px;height:12px;border-radius:3px;background:var(--v)}
+.echelle i:first-of-type{margin-left:4px}.echelle i:last-of-type{margin-right:4px}
+.echelle .n1{background:var(--n1)}.echelle .n2{background:var(--n2)}.echelle .n3{background:var(--n3)}.echelle .n4{background:var(--n4)}
+.annees{display:flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+.annees button{border:0;min-width:44px;min-height:44px;padding:0;font-size:24px;color:var(--encre)}
+.annees button:disabled{color:var(--mute)}
+.calendrier dl{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;padding-top:14px;border-top:1px solid var(--line)}
+.calendrier dt{font-size:14px;color:var(--mute)}
+.calendrier dd{margin:0;font:700 25px/1.15 "Familjen Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.calendrier dd small{font:400 14px "Atkinson Hyperlegible",system-ui,sans-serif;color:var(--mute)}
+@media(min-width:620px){.calendrier dl{grid-template-columns:repeat(4,auto)}}
+@media(forced-colors:active){.semestres rect,.echelle i{forced-color-adjust:none}}
